@@ -36,4 +36,19 @@ I worked through the workflow's steps on `course-api/` to check that the outputs
 - **Hook.** For a deliberately broken file (`bar()` undefined), `lint-changed.sh` exits 2 with ESLint's errors. For a clean file it exits 0, and non-JS files are skipped. It finds the nearest ESLint config above the edited file, so it works in any project, and it is referenced only through `${CLAUDE_PLUGIN_ROOT}`.
 - **Structure.** `node .github/scripts/validate-plugin.js` passes, and so does `claude plugin validate .`.
 
-**Honest note.** The Claude Code CLI in the cloud workspace I built this in couldn't sign in. So I couldn't run `claude --plugin-dir .`, the namespaced command, or `/plugin marketplace add` / `/plugin install` in a live session there. The structure is validated offline with both validators above. To verify a fresh install, run the two install lines, then `/quality-gate:quality-pass course-api`.
+## Live verification (2026-11-29, Claude Code 2.1.332, macOS)
+1. **`claude plugin validate .`**: pass (`✔ Validation passed`). It lists `commands: quality-gate:quality-pass`, the three `quality-gate:*` agents, the skill and the hook. There is one plugin-directory warning, `No icon (ICON_MISSING)`, which doesn't affect the result.
+2. **`claude --plugin-dir . -p "/quality-gate:quality-pass course-api"`**: the namespaced command ran and returned the full 3-part report with findings, a docs check and three fixes. Tests: test-writer was blocked. Headless `-p` mode refused its edit (`"tests/users.test.js" ... a "sensitive file"`) and `npm test` needed approval, so the report said "Added: none" and "npm test: did not run".
+3. **The same run again with `--permission-mode acceptEdits --allowedTools "Bash(npm test)" --output-format stream-json --verbose`**, to see the order the agents ran in.
+   - The init event shows `quality-gate@inline` and the `quality-gate:quality-pass` command.
+   - `route-reviewer` and `docs-checker` were both launched from the same assistant message, as async agents, and their tool calls interleave. So they ran in parallel.
+   - `test-writer` was launched only after both had finished.
+   - This time test-writer ran `npm test`, and the report says "8 run, 8 pass, 0 fail". Its edit was still refused: `Claude requested permissions to edit .../tests/users.test.js which is a sensitive file.` So no new tests were added. Its drafted tests appear in the report as "expected to fail: 4 of 19", but they were never run.
+4. **Fresh marketplace install** with `CLAUDE_CONFIG_DIR=$(mktemp -d)`:
+   - `claude plugin marketplace add "$PWD"` printed `✔ Successfully added marketplace: airnovaeurope-tools`.
+   - `claude plugin install quality-gate@airnovaeurope-tools` printed `✔ Successfully installed plugin: quality-gate@airnovaeurope-tools (scope: user)`.
+   - `claude plugin list` showed `quality-gate@airnovaeurope-tools  Version: 0.1.0  Status: ✔ enabled`.
+   - `claude -p "/quality-gate:quality-pass course-api"` in that config failed with `Not logged in · Please run /login` (exit 1). A brand-new config dir has no login, so the installed copy wasn't run headless. The plugin it would load is the same directory that steps 2–3 ran.
+5. **`npm test` in `course-api/`**: `# tests 8  # pass 8  # fail 0`.
+
+**What did not work:** in headless runs, test-writer couldn't write test files because of the "sensitive file" permission. The fresh-config session couldn't run because it wasn't logged in. Both are environment limits, not plugin errors. In an interactive session, you approve the test edit when prompted.
