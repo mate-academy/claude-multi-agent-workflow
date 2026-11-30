@@ -48,7 +48,17 @@ The workflow edits test files only. It does not fix source code.
 
 After Claude writes or edits a `.js`, `.cjs`, `.mjs` or `.jsx` file, the hook finds the nearest `eslint.config.*` and lints that file. Errors go back to Claude to fix. Warnings are passed along as context. Without ESLint or a config, the hook does nothing. It does not see files changed through shell commands.
 
-Linting runs the project's `eslint.config.js` and the ESLint installed in that project, so enable this plugin only for repositories you trust.
+### Security risk
+
+Linting executes code from the project: `eslint.config.js`, everything it imports and the ESLint installed in `node_modules`. The hook does this automatically, with no permission prompt.
+
+This means **permission to edit files is effectively permission to run code**. If Claude can edit without asking, for example in `acceptEdits` mode, a mistake or a prompt injection could change the ESLint config, and the next JavaScript edit would run it, even if shell commands are not allowed.
+
+Enable this plugin only for repositories you trust. For untrusted code, disable it first:
+
+```
+/plugin disable quality-gate@quality-gate
+```
 
 ## Develop
 
