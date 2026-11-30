@@ -1,0 +1,8 @@
+{
+  "name": "code-quality",
+  "version": "0.1.1",
+  "description": "Code review, tests for the findings, and lint on edit",
+  "author": {
+    "name": "gitStereophonic"
+  }
+}

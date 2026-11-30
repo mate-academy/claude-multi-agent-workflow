@@ -1,0 +1,14 @@
+{
+  "name": "code-quality-marketplace",
+  "description": "Marketplace for the code-quality plugin",
+  "owner": {
+    "name": "gitStereophonic"
+  },
+  "plugins": [
+    {
+      "name": "code-quality",
+      "source": "./",
+      "description": "Code review, tests for the findings, and lint on edit"
+    }
+  ]
+}
