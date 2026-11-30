@@ -1,0 +1,8 @@
+{
+  "name": "quality-gate",
+  "version": "1.0.0",
+  "description": "Review code and find test gaps in parallel, then write the missing tests and lint every edit.",
+  "author": {
+    "name": "wzfxc"
+  }
+}
