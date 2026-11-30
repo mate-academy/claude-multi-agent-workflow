@@ -1,0 +1,14 @@
+{
+  "name": "quality-gate",
+  "description": "Marketplace for the quality-gate code quality plugin.",
+  "owner": {
+    "name": "wzfxc"
+  },
+  "plugins": [
+    {
+      "name": "quality-gate",
+      "source": "./",
+      "description": "Parallel code review and test gap analysis, followed by test writing, with an ESLint hook."
+    }
+  ]
+}
