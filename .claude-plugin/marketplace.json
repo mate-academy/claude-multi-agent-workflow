@@ -1,0 +1,13 @@
+{
+    "name": "my-tools",
+    "owner": {
+        "name": "Sergio Hidalgo"
+    },
+    "plugins": [
+        {
+            "name": "final-tool",
+            "source": "./",
+            "description": "Commands and agents for cutting a release."
+        }
+    ]
+}
