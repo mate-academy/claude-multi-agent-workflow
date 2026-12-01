@@ -1,0 +1,14 @@
+{
+  "name": "sinestetiqua-tools",
+  "owner": {
+    "name": "sinestetiqua-svg"
+  },
+  "description": "Claude Code plugins by sinestetiqua-svg.",
+  "plugins": [
+    {
+      "name": "quality-crew",
+      "source": "./",
+      "description": "Parallel code review and API-docs check, then tests written for the gaps they found."
+    }
+  ]
+}
