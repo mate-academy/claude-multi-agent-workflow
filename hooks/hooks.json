@@ -1,0 +1,16 @@
+{
+  "description": "Syntax-check every JavaScript file Claude edits, and send errors straight back to Claude.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|MultiEdit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/check-js-syntax.js\""
+          }
+        ]
+      }
+    ]
+  }
+}
