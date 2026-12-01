@@ -20,7 +20,7 @@ Combine the two results into one concrete fix list: every `convention` or `bug` 
 
 If the combined list is empty, stop and report: quality check passed, nothing to fix.
 
-Otherwise, dispatch the `fix-applier` agent with the fix list as its input, one finding per item, and require it to run `npm test` after applying edits.
+Otherwise, dispatch the `fix-applier` agent with the fix list as its input, one finding per item, and require it to run **both** `npm test` and `npm run lint` after applying edits, reporting the results of each.
 
 ## Step 3 — Report
 
