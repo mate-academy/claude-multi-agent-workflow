@@ -1,0 +1,5 @@
+{
+  "name": "code-quality",
+  "version": "0.1.0",
+  "description": "Multi-agent code quality workflow: parallel review + tests, then a dependent fix step."
+}
