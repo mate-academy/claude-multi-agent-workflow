@@ -21,7 +21,7 @@ Then, in a project with the same conventions (or `course-api/` itself), run `/qu
 
 ## Scoping decision
 
-**`code-reviewer` gets `tools: Read, Grep, Glob` only — deliberately no Edit/Write/Bash.** A reviewer's product is trust: its findings drive what another agent edits, so it must not be able to change what it reviews, and it doesn't need to run anything to do its job. `fix-applier` gets the opposite cut: `Edit` for minimal fixes plus `Bash` only to run `npm test` — enough to apply and verify a change, not enough to browse the web or restructure the repo. Both run on `sonnet`: the work is convention-checking and mechanical fixes against a written standard (`CLAUDE.md`), not open-ended design, so the model doesn't need to be the most capable (or most expensive) one.
+**`code-reviewer` gets `tools: Read, Grep, Glob` only — deliberately no Edit/Write/Bash.** A reviewer's product is trust: its findings drive what another agent edits, so it must not be able to change what it reviews, and it doesn't need to run anything to do its job. `fix-applier` gets the opposite cut: `Edit` for minimal fixes plus `Bash` only to run `npm test` and `npm run lint` — enough to apply and verify a change, not enough to browse the web or restructure the repo. Both run on `sonnet`: the work is convention-checking and mechanical fixes against a written standard (`CLAUDE.md`), not open-ended design, so the model doesn't need to be the most capable (or most expensive) one.
 
 ## Orchestration decision
 
