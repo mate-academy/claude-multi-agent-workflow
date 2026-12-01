@@ -1,0 +1,9 @@
+{
+  "name": "quality-crew",
+  "version": "0.1.0",
+  "description": "A code-quality crew for Express APIs: parallel review and docs check, then tests written for what they found.",
+  "author": { "name": "sinestetiqua-svg" },
+  "repository": "https://github.com/sinestetiqua-svg/claude-multi-agent-workflow",
+  "license": "MIT",
+  "keywords": ["code-review", "testing", "express", "quality"]
+}
