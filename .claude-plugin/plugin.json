@@ -1,0 +1,5 @@
+{
+  "name": "api-guard",
+  "version": "0.1.0",
+  "description": "Audits Express API routes and generates test coverage with a multi-agent workflow"
+}

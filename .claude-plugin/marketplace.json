@@ -1,0 +1,13 @@
+{
+  "name": "api-guard-marketplace",
+  "owner": {
+    "name": "Pavel Pereverziev"
+  },
+  "plugins": [
+    {
+      "name": "api-guard",
+      "source": "./",
+      "description": "Audits Express API routes and generates test coverage with a multi-agent workflow."
+    }
+  ]
+}
