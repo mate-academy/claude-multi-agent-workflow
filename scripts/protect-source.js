@@ -24,7 +24,10 @@
  *   The hook FAILS CLOSED: malformed JSON, a missing or non-string file_path,
  *   a stdin error, or any path it cannot resolve with confidence blocks the
  *   operation (exit 2) instead of letting it through. The only "allow because
- *   there is nothing to protect" case is a project with no course-api/ folder.
+ *   there is nothing to protect" case is a project where every candidate
+ *   location was inspected and none has a course-api/ folder (a missing folder,
+ *   ENOENT/ENOTDIR). Permission errors and other unexpected filesystem errors
+ *   while looking for course-api/ block.
  *
  * Symbolic links and junctions
  *   Every path is judged twice: as written, and with links resolved. The real
@@ -114,11 +117,19 @@ function realpathStrict(p) {
   }
 }
 
+/**
+ * True when `p` exists and is a directory; false when it genuinely does not
+ * exist (ENOENT) or a path segment is not a directory (ENOTDIR), or when it
+ * exists but is not a directory. Every other failure (permission denied,
+ * I/O errors, invalid paths...) is rethrown so the caller fails closed: a
+ * course-api/ that cannot be inspected must never be treated as absent.
+ */
 function isDirectory(p) {
   try {
     return fs.statSync(p).isDirectory();
   } catch (err) {
-    return false;
+    if (isMissing(err)) return false;
+    throw err;
   }
 }
 
@@ -128,7 +139,10 @@ function isDirectory(p) {
  *   1. CLAUDE_PROJECT_DIR (set by Claude Code), or its ancestors
  *   2. the payload's cwd, or its ancestors
  *   3. the target file's own ancestors
- * Returns null when no course-api/ exists (then there is nothing to protect).
+ * Returns null only when every candidate was inspected and none contains
+ * course-api/ (then there is nothing to protect). If a candidate cannot be
+ * inspected (permission denied or another unexpected error), this THROWS and
+ * the caller blocks; an unreadable location is never skipped silently.
  */
 function findProjectRoot(cwd, absTarget) {
   const starts = [];
@@ -187,7 +201,15 @@ function evaluate(raw) {
   // also collapses '.' and '..' segments, which neutralizes path traversal.
   const absTarget = path.resolve(cwd, filePath);
 
-  const root = findProjectRoot(cwd, absTarget);
+  let root;
+  try {
+    root = findProjectRoot(cwd, absTarget);
+  } catch (err) {
+    return block(
+      'the project root (the folder containing course-api/) could not be determined, so the target file cannot be checked.',
+      `(fail-closed) ${err.code || 'error'}: ${err.message}`
+    );
+  }
   if (!root) return allow(); // no course-api/ nearby: nothing to protect
 
   const protectedDir = path.join(root, PROTECTED_NAME);

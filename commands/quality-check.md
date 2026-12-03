@@ -1,6 +1,6 @@
 ---
 description: Run the full quality workflow on course-api. Baseline tests and file snapshot, parallel code review and test-gap analysis, consolidation, test generation, and strict verification.
-allowed-tools: Agent, Task, Skill, Read, Glob, Grep, Bash(npm test:*), Bash(node -e:*), Bash(git diff:*), Bash(git rev-parse:*)
+allowed-tools: Agent, Task, Skill, Read, Glob, Grep, Bash(npm test:*), Bash(node -e:*), Bash(git diff:*), Bash(git rev-parse --show-toplevel)
 ---
 
 # Quality Check
@@ -19,7 +19,7 @@ Run the quality workflow on the Express API in `course-api/`. Follow the phases 
 ## Shell notes (Windows, macOS, Linux)
 
 - Run every command with the Bash tool, from the **project root** (the directory that contains `course-api/`). If `course-api/` is not in the current directory, find the root with `git rev-parse --show-toplevel` and use it as the working directory. Stop if `course-api/package.json` cannot be found.
-- Use only the commands written in this file: `npm test --prefix course-api`, `node -e "..."` one-liners, and `git diff --no-index`. They behave the same in Git Bash, PowerShell, and POSIX shells. Do not use shell redirection (`>`) to write files and do not depend on any script from the plugin's installation directory. Everything needed is in this file.
+- Use only the commands written in this file: `npm test --prefix course-api`, `node -e "..."` one-liners, `git diff --no-index`, and `git rev-parse --show-toplevel` (only to find the project root, and the only `git rev-parse` form that is permitted). They behave the same in Git Bash, PowerShell, and POSIX shells. Do not use shell redirection (`>`) to write files and do not depend on any script from the plugin's installation directory. Everything needed is in this file.
 - The `node -e` one-liners need Node.js 16.7 or newer, which the project already requires to run its tests.
 - `git diff --no-index` exits with code 1 when the files differ and 0 when they are identical. Exit code 1 is a result, not an error.
 
@@ -27,7 +27,7 @@ Run the quality workflow on the Express API in `course-api/`. Follow the phases 
 
 1. Run `npm test --prefix course-api`.
 2. Record the baseline from the runner's summary: **tests, pass, fail, skipped, cancelled**, and the names of the existing tests. **Stop here if `fail` or `cancelled` is above 0, or if the suite cannot run.** Report the failing output and tell the user to fix the failures before running this command again. Do not continue to the next phase.
-3. Create a baseline folder outside the project. This copies the original tests and prints the folder path. Call that path `BASE`:
+3. Create a baseline folder outside the project. This copies the original tests and prints the folder path. Call that path `BASE`. `BASE` is **not** a shell variable and not a literal folder name: it stands for the exact path the command prints (for example `C:/Users/me/AppData/Local/Temp/qa-baseline-AbC123`). Remember that printed path and substitute it, as a double-quoted string, wherever `BASE` appears in a later command or file path, for example `"C:/Users/me/AppData/Local/Temp/qa-baseline-AbC123/manifest.txt"`. Quote every substituted path, because temporary folders can contain spaces (typical on Windows). Never type the word `BASE` into a command:
 
    ```
    node -e "const fs=require('fs'),os=require('os'),p=require('path');const d=fs.mkdtempSync(p.join(os.tmpdir(),'qa-baseline-'));fs.cpSync('course-api/tests',p.join(d,'tests'),{recursive:true});console.log(d.split(p.sep).join('/'))"
@@ -36,7 +36,7 @@ Run the quality workflow on the Express API in `course-api/`. Follow the phases 
 4. Record a content manifest of the whole project, with SHA-256 hashes of file contents, into `BASE/manifest.txt`. This command is the **snapshot command**; replace `<OUT>` with the output file path:
 
    ```
-   node -e "const fs=require('fs'),p=require('path'),c=require('crypto');const skip=new Set(['node_modules','.git','coverage','.nyc_output','dist','build']);const out=[];(function w(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=p.join(d,e.name);if(e.isDirectory()){if(!skip.has(e.name))w(f)}else if(e.isFile()){out.push(c.createHash('sha256').update(fs.readFileSync(f)).digest('hex')+'  '+f.split(p.sep).join('/'))}}})('.');out.sort((a,b)=>a.slice(66)<b.slice(66)?-1:1);fs.writeFileSync(process.argv[1],out.join('\n')+'\n');console.log(out.length+' files recorded')" <OUT>
+   node -e "const fs=require('fs'),p=require('path'),c=require('crypto');const skip=new Set(['node_modules','.git','coverage','.nyc_output','dist','build']);const out=[];(function w(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const f=p.join(d,e.name);if(e.isDirectory()){if(!skip.has(e.name))w(f)}else if(e.isFile()){out.push(c.createHash('sha256').update(fs.readFileSync(f)).digest('hex')+'  '+f.split(p.sep).join('/'))}}})('.');out.sort((a,b)=>a.slice(66)<b.slice(66)?-1:1);fs.writeFileSync(process.argv[1],out.join('\n')+'\n');console.log(out.length+' files recorded')" "<OUT>"
    ```
 
    Run it with `<OUT>` set to `BASE/manifest.txt`. It covers every file in the project, including untracked files such as `course-api/package-lock.json`, and skips only `node_modules/`, `.git/`, and common generated folders (`coverage`, `.nyc_output`, `dist`, `build`). Stop if either command fails.
@@ -56,7 +56,7 @@ Include the relevant standards from the skill in both prompts. Tell both agents 
 Then confirm that the analysis phase changed nothing: run the snapshot command with `<OUT>` set to `BASE/after-analysis.txt`, and run:
 
 ```
-git diff --no-index --no-color --unified=0 BASE/manifest.txt BASE/after-analysis.txt
+git diff --no-index --no-color --unified=0 "BASE/manifest.txt" "BASE/after-analysis.txt"
 ```
 
 Any difference is a violation of the read-only rule. Report it and stop.
@@ -94,14 +94,14 @@ Do **not** pass the follow-up recommendations as scenarios to implement. Keep th
 3. **Verify the whole project against the baseline** by comparing the manifests:
 
    ```
-   git diff --no-index --no-color --unified=0 BASE/manifest.txt BASE/final.txt
+   git diff --no-index --no-color --unified=0 "BASE/manifest.txt" "BASE/final.txt"
    ```
 
    Every changed, added, or removed line names a file as `<hash>  <path>`. The only differences allowed are for paths that start with `course-api/tests/`. Any difference for another path is a violation. That covers application source, `package.json`, lockfiles (including a pre-existing untracked `course-api/package-lock.json`), config, docs, and files outside `course-api/` such as the plugin's own files. Also treat a deleted file anywhere as a violation. No output means nothing changed.
 4. **Verify that the original tests are preserved**, by comparing the saved copy of the original tests with the current ones:
 
    ```
-   git diff --no-index --no-color --unified=0 BASE/tests course-api/tests
+   git diff --no-index --no-color --unified=0 "BASE/tests" course-api/tests
    ```
 
    - Any line that starts with `-` (other than the `---` file header) means an original line was removed, changed, or reordered. That is a violation.
@@ -111,7 +111,7 @@ Do **not** pass the follow-up recommendations as scenarios to implement. Keep th
    - Confirm that every test name recorded in Phase 1 still appears in the new run, and that `tests` is now greater than the baseline by the number of tests the agent reported adding.
 5. If any new test fails, report the failure output accurately. **Do not** weaken assertions, delete the test, or change application source to make it pass. Report which tests fail and why, and recommend what to do. You may call `quality-assistant:test-writer` once more to fix a test that is wrong (for example, a wrong expectation for current behavior), but only if the fix does not weaken what the test checks, and then repeat steps 1 to 4. If the failure shows a real bug, report it as a finding instead.
 6. If any check in steps 3 or 4 fails, report it as a violation with the exact diff lines. Do not revert anything yourself, and leave `BASE` in place so the user can inspect it.
-7. If verification passed, delete the baseline folder with `node -e "require('fs').rmSync(process.argv[1],{recursive:true,force:true})" BASE` (using the real path).
+7. If verification passed, delete the baseline folder with `node -e "require('fs').rmSync(process.argv[1],{recursive:true,force:true})" "BASE"` (using the real path).
 
 ## Phase 6: Final report
 

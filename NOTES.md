@@ -88,7 +88,9 @@ All numbers below were observed in this project. Nothing is estimated.
 
 **Hook tests (`node --test scripts/protect-source.test.js`)**
 
-- 37 tests: 35 passed, 0 failed, 2 skipped.
+- 50 tests: 48 passed, 0 failed, 2 skipped.
+- 13 regression tests were added for fail-closed root detection: a genuinely missing `course-api/` (or one that is a plain file) is allowed, while permission and I/O errors (`EACCES`, `EPERM`, `EIO`, `ELOOP`) while looking for `course-api/` block, including on a nearer root candidate. They fail against the previous hook (10 failures) and pass now.
+- The case-sensitivity test now probes the real file system and skips, instead of assuming the OS default, when the two disagree.
 - Both skips are file-symlink tests. This Windows machine cannot create file symlinks without Developer Mode or elevation, so those two cases were not exercised here.
 
 **Local plugin validation**

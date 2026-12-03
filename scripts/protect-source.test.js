@@ -19,12 +19,12 @@ const SCRIPT = path.join(__dirname, 'protect-source.js');
 const CASE_INSENSITIVE = process.platform === 'win32' || process.platform === 'darwin';
 
 /** Run the hook with a payload (or raw stdin text) and return the result. */
-function run({ payload, raw, cwd, script = SCRIPT, env = {} }) {
+function run({ payload, raw, cwd, script = SCRIPT, env = {}, nodeArgs = [] }) {
   const childEnv = { ...process.env };
   delete childEnv.CLAUDE_PROJECT_DIR;
   delete childEnv.CLAUDE_PLUGIN_ROOT;
   Object.assign(childEnv, env);
-  return spawnSync(process.execPath, [script], {
+  return spawnSync(process.execPath, [...nodeArgs, script], {
     input: raw !== undefined ? raw : JSON.stringify(payload),
     cwd,
     env: childEnv,
@@ -219,14 +219,132 @@ test('allows any edit when the project has no course-api/ folder', (t) => {
   assertAllowed(res);
 });
 
+/**
+ * Probe whether the file system holding `dir` is really case-insensitive by
+ * creating a lower-case file and looking it up in upper case.
+ */
+function probeCaseInsensitive(dir) {
+  const probe = path.join(dir, 'qa-case-probe');
+  fs.writeFileSync(probe, '');
+  try {
+    return fs.existsSync(path.join(dir, 'QA-CASE-PROBE'));
+  } finally {
+    fs.rmSync(probe, { force: true });
+  }
+}
+
 test('path case: matches the platform file-system convention', (t) => {
   const p = makeProject(t);
+  // The hook assumes case sensitivity from the OS (a documented limitation).
+  // Probe the real file system so a per-volume override (case-sensitive APFS,
+  // case-insensitive Linux mount, ...) skips this test instead of failing it
+  // or silently passing on a wrong assumption.
+  if (probeCaseInsensitive(p.base) !== CASE_INSENSITIVE) {
+    return t.skip('file system case sensitivity differs from the OS default the hook assumes (documented limitation)');
+  }
   const res = edit(p, 'COURSE-API/package.json');
   if (CASE_INSENSITIVE) {
     assertBlocked(res); // same folder on Windows and macOS
   } else {
     assertAllowed(res); // a different, nonexistent folder on case-sensitive systems
   }
+});
+
+// ------------------------------- missing vs. unreadable course-api/ (fail closed)
+
+// A preload script makes fs.statSync throw a chosen error for one exact path,
+// which reproduces permission and I/O errors portably (chmod is not reliable on
+// Windows, and tests may run as root elsewhere).
+function makeFailingStatPreload(p) {
+  const file = path.join(p.base, 'fail-stat.js');
+  fs.writeFileSync(
+    file,
+    [
+      "const fs = require('node:fs');",
+      "const path = require('node:path');",
+      'const original = fs.statSync;',
+      'const fold = (x) => (process.platform === "win32" || process.platform === "darwin" ? x.toLowerCase() : x);',
+      'fs.statSync = function (target, ...rest) {',
+      '  if (fold(path.resolve(String(target))) === fold(path.resolve(process.env.QA_FAIL_PATH))) {',
+      '    const err = new Error(process.env.QA_FAIL_CODE + ": injected by test");',
+      '    err.code = process.env.QA_FAIL_CODE;',
+      '    throw err;',
+      '  }',
+      '  return original.call(this, target, ...rest);',
+      '};',
+      '',
+    ].join('\n')
+  );
+  return file;
+}
+
+function runWithStatFailure(p, failPath, code, filePath, cwd = p.root) {
+  const preload = makeFailingStatPreload(p);
+  return run({
+    payload: { cwd, tool_name: 'Write', tool_input: { file_path: filePath } },
+    cwd,
+    env: { QA_FAIL_PATH: failPath, QA_FAIL_CODE: code },
+    nodeArgs: ['--require', preload],
+  });
+}
+
+test('allows a project with no course-api/ folder (genuinely missing directory)', (t) => {
+  const p = makeProject(t);
+  const empty = path.join(p.base, 'empty project');
+  fs.mkdirSync(empty);
+  const res = run({
+    payload: { cwd: empty, tool_name: 'Write', tool_input: { file_path: 'src/new.js' } },
+    cwd: empty,
+  });
+  assertAllowed(res);
+});
+
+test('treats a course-api that is a plain file as not a directory (allowed, not an error)', (t) => {
+  const p = makeProject(t);
+  const odd = path.join(p.base, 'odd project');
+  fs.mkdirSync(odd);
+  fs.writeFileSync(path.join(odd, 'course-api'), 'not a directory\n');
+  const res = run({
+    payload: { cwd: odd, tool_name: 'Write', tool_input: { file_path: 'src/new.js' } },
+    cwd: odd,
+  });
+  assertAllowed(res);
+});
+
+for (const code of ['EACCES', 'EPERM', 'EIO', 'ELOOP']) {
+  test(`fails closed when course-api/ cannot be inspected (${code}), even for a source file`, (t) => {
+    const p = makeProject(t);
+    const res = runWithStatFailure(p, p.api, code, 'course-api/routes/users.js');
+    assertBlocked(res, /fail-closed/);
+  });
+
+  test(`fails closed on ${code} instead of treating course-api/ as absent (test file path)`, (t) => {
+    const p = makeProject(t);
+    // Without the error this exact edit is allowed, so a block proves the error decided it.
+    assertAllowed(edit(p, 'course-api/tests/new.test.js'));
+    const res = runWithStatFailure(p, p.api, code, 'course-api/tests/new.test.js');
+    assertBlocked(res, /fail-closed/);
+  });
+}
+
+test('fails closed when root detection hits an error on a nearer candidate (cannot be skipped)', (t) => {
+  const p = makeProject(t);
+  // cwd is course-api itself, so the first candidate probed is course-api/course-api.
+  assertAllowed(edit(p, 'tests/new.test.js', { cwd: p.api }));
+  const res = runWithStatFailure(p, path.join(p.api, 'course-api'), 'EACCES', 'tests/new.test.js', p.api);
+  assertBlocked(res, /project root .* could not be determined/);
+});
+
+test('root detection errors on a source edit cannot silently allow it', (t) => {
+  const p = makeProject(t);
+  const res = runWithStatFailure(p, path.join(p.api, 'course-api'), 'EACCES', 'routes/users.js', p.api);
+  assertBlocked(res, /fail-closed/);
+});
+
+test('still treats ENOENT from the same injected path as a missing directory (allowed)', (t) => {
+  const p = makeProject(t);
+  const res = runWithStatFailure(p, path.join(p.api, 'course-api'), 'ENOENT', 'tests/new.test.js', p.api);
+  assertAllowed(res);
 });
 
 // ------------------------------------------------- plugin install location

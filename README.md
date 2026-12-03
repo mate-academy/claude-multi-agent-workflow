@@ -180,7 +180,7 @@ The command is the orchestrator. It runs commands and consolidates and verifies 
 
 ### Hook protection and its limitations
 
-The hook runs before every Write or Edit. It allows writes under `course-api/tests/` and anywhere outside `course-api/`, and blocks writes to anything else inside `course-api/` (source, `package.json`, config, dependencies). It fails closed: malformed hook input, a missing path, or a path it cannot resolve is blocked. Paths are checked both as written and with symbolic links and junctions resolved, so a `tests/` link into the source tree does not make the source writable.
+The hook runs before every Write or Edit. It allows writes under `course-api/tests/` and anywhere outside `course-api/`, and blocks writes to anything else inside `course-api/` (source, `package.json`, config, dependencies). It fails closed: malformed hook input, a missing path, a path it cannot resolve, or a permission or other unexpected filesystem error while locating `course-api/` is blocked. Only a genuinely missing `course-api/` is treated as nothing to protect. Paths are checked both as written and with symbolic links and junctions resolved, so a `tests/` link into the source tree does not make the source writable.
 
 **This is a guardrail against accidental edits, not a security boundary.** From the script's own notes:
 
@@ -207,6 +207,9 @@ The plugin was installed from the marketplace (`quality-tools`) and `/quality-as
 - 21 additional tests generated: 20 in `course-api/tests/users.test.js` and 1 in `course-api/tests/health.test.js`.
 - 47 passing tests in total, with 0 failures, 0 skipped and 0 cancelled.
 - 14 code review findings (6 High, 3 Medium, 5 Low, none Critical). They need source changes and are not fixed. The main ones are the missing JSON 404 and error handlers, missing type, format, uniqueness and id validation, and a store that returns its internal objects.
+- Hook tests (`node --test scripts/protect-source.test.js`): 50 tests, 48 passed, 0 failed, 2 skipped (the two Windows file-symlink cases).
+- Fail-closed root detection corrected: the hook now treats only a genuinely missing `course-api/` as nothing to protect. Permission and other unexpected filesystem errors while looking for it block the edit.
+- Workflow permissions and `BASE` path clarified: the command permits exactly `git rev-parse --show-toplevel`, and `BASE` is documented as the actual temporary baseline path, substituted and double-quoted in every later command.
 - Parallel and sequential orchestration verified: the `code-reviewer` and `test-writer` (analysis mode) ran together in one batch, and the implementation phase ran afterwards using both reports.
 - All previous tests and the application source were preserved. The manifest comparison showed changes only in the two test files, and the original tests have no removed or reordered lines.
 
