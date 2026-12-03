@@ -1,6 +1,6 @@
 ---
 description: Run the full quality workflow on course-api. Baseline tests and file snapshot, parallel code review and test-gap analysis, consolidation, test generation, and strict verification.
-allowed-tools: Agent, Task, Skill, Read, Glob, Grep, Bash(npm test:*), Bash(node -e:*), Bash(git diff:*), Bash(git rev-parse --show-toplevel)
+allowed-tools: Agent, Task, Skill, Read, Glob, Grep, Bash(npm test:*), Bash(node -e:*), Bash(git diff:*)
 ---
 
 # Quality Check
@@ -18,8 +18,8 @@ Run the quality workflow on the Express API in `course-api/`. Follow the phases 
 
 ## Shell notes (Windows, macOS, Linux)
 
-- Run every command with the Bash tool, from the **project root** (the directory that contains `course-api/`). If `course-api/` is not in the current directory, find the root with `git rev-parse --show-toplevel` and use it as the working directory. Stop if `course-api/package.json` cannot be found.
-- Use only the commands written in this file: `npm test --prefix course-api`, `node -e "..."` one-liners, `git diff --no-index`, and `git rev-parse --show-toplevel` (only to find the project root, and the only `git rev-parse` form that is permitted). They behave the same in Git Bash, PowerShell, and POSIX shells. Do not use shell redirection (`>`) to write files and do not depend on any script from the plugin's installation directory. Everything needed is in this file.
+- Run every command with the Bash tool, from the **project root** (the directory that contains `course-api/`). This command must be started from the project root. It does not search parent directories and has no fallback for finding the root. Before anything else, check this with the Glob tool, using the pattern `course-api/package.json` and no `path` argument, so it searches only the current directory. If it finds nothing, or `course-api/` is missing, **stop immediately** and tell the user: "Restart Claude Code from the project root (the folder that contains `course-api/`) and run this command again." Do not run any other command and do not continue to Phase 1.
+- Use only the commands written in this file: `npm test --prefix course-api`, `node -e "..."` one-liners, and `git diff --no-index`. They behave the same in Git Bash, PowerShell, and POSIX shells. Do not use shell redirection (`>`) to write files and do not depend on any script from the plugin's installation directory. Everything needed is in this file.
 - The `node -e` one-liners need Node.js 16.7 or newer, which the project already requires to run its tests.
 - `git diff --no-index` exits with code 1 when the files differ and 0 when they are identical. Exit code 1 is a result, not an error.
 
