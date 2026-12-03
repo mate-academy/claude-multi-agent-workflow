@@ -139,7 +139,7 @@ If the work is merged into another repository through a pull request, use that r
 
 **Without GitHub.** To try the plugin from a local clone without installing it, run `claude --plugin-dir .` from the repository root. Use `/reload-plugins` after editing.
 
-Marketplace installation from GitHub has not been tested yet. These steps are the intended procedure, not a recorded result.
+Marketplace installation from GitHub was tested on the `build-quality-assistant` branch and succeeded: `/plugin marketplace add toffio17/claude-multi-agent-workflow#build-quality-assistant` added the `quality-tools` marketplace, and `/plugin install quality-assistant@quality-tools` installed the plugin and made it active.
 
 Install the API's dependencies once so the tests can run:
 
@@ -195,18 +195,20 @@ The command's end-of-run manifest comparison is a second, separate check. It cat
 
 ### Validation results
 
-The workflow was run against `course-api/`, with these results:
+The plugin was installed from the marketplace (`quality-tools`) and `/quality-assistant:quality-check` was run against `course-api/`, with these results:
 
 | | Tests | Pass | Fail | Skipped | Cancelled |
 |---|---|---|---|---|---|
-| Before (original tests) | 5 | 5 | 0 | 0 | 0 |
-| After | 26 | 26 | 0 | 0 | 0 |
+| Baseline | 26 | 26 | 0 | 0 | 0 |
+| Final | 47 | 47 | 0 | 0 | 0 |
 
-- 5 original tests, unchanged and in their original order.
-- 21 tests added: 20 in `course-api/tests/users.test.js` and 1 in the new `course-api/tests/health.test.js`.
-- 26 tests passing, with none skipped.
-- The comparison against the baseline showed changes only inside `course-api/tests/`. The one other difference was a Claude Code permission file, `.claude/settings.local.json`, which the user had approved for that run.
-- The review reported 12 findings (4 High, 4 Medium, 4 Low, none Critical). They need source changes and are not fixed. The main ones are missing JSON 404 and error handlers, and missing type, format, uniqueness and id validation.
+- Marketplace installation successful.
+- 26 baseline tests, unchanged and in their original order.
+- 21 additional tests generated: 20 in `course-api/tests/users.test.js` and 1 in `course-api/tests/health.test.js`.
+- 47 passing tests in total, with 0 failures, 0 skipped and 0 cancelled.
+- 14 code review findings (6 High, 3 Medium, 5 Low, none Critical). They need source changes and are not fixed. The main ones are the missing JSON 404 and error handlers, missing type, format, uniqueness and id validation, and a store that returns its internal objects.
+- Parallel and sequential orchestration verified: the `code-reviewer` and `test-writer` (analysis mode) ran together in one batch, and the implementation phase ran afterwards using both reports.
+- All previous tests and the application source were preserved. The manifest comparison showed changes only in the two test files, and the original tests have no removed or reordered lines.
 
 ### Directory structure
 

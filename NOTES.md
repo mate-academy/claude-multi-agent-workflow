@@ -2,7 +2,7 @@
 
 Project notes for Task 7. For the project brief and the plugin overview, see `README.md`.
 
-**Status when written:** the plugin is built and checked locally. It has **not** yet been installed through the marketplace from GitHub, and the GitHub "Validate plugin" check has **not** yet been run on it. Nothing here claims otherwise.
+**Status:** the plugin was installed through the marketplace from GitHub (`build-quality-assistant` branch) and the workflow was run against `course-api/`. Results are in section 5. The local Kodree validator (`node .github/scripts/validate-plugin.js`) was run before the final commit. The result of the GitHub "Validate plugin" check on the pushed commit is not recorded here.
 
 ## 1. What the plugin does
 
@@ -75,14 +75,16 @@ All numbers below were observed in this project. Nothing is estimated.
 
 | | Tests | Pass | Fail | Skipped | Cancelled |
 |---|---|---|---|---|---|
-| Original | 5 | 5 | 0 | 0 | 0 |
-| After the workflow | 26 | 26 | 0 | 0 | 0 |
+| Baseline | 26 | 26 | 0 | 0 | 0 |
+| Final | 47 | 47 | 0 | 0 | 0 |
 
-- 5 original API tests.
-- 21 additional API tests: 20 in `course-api/tests/users.test.js` and 1 in the new `course-api/tests/health.test.js`.
-- 26 passing API tests.
-- The snapshot comparison showed changes only inside `course-api/tests/`, plus the one approved exception in section 6. The original tests have no removed or reordered lines. The new tests were added as whole `test(...)` blocks after the last original test. No `.skip`, `.only`, `todo` or `process.exit` was added.
+- Marketplace installation successful (`quality-tools`, then `quality-assistant@quality-tools`).
+- 26 baseline API tests.
+- 21 additional API tests: 20 in `course-api/tests/users.test.js` and 1 in `course-api/tests/health.test.js`.
+- 47 passing API tests in total, with 0 failures, 0 skipped and 0 cancelled.
+- The manifest comparison showed changes only in the two test files. The original tests have no removed or reordered lines, and the new tests are whole `test(...)` blocks appended after the last original test. No `.skip`, `.only`, `todo` or `process.exit` was added.
 - Application source (`server.js`, `routes/`, `db/`), `package.json` and the lockfile were not changed.
+- Parallel and sequential orchestration verified: both analysis agents ran in one batch and both reported, and the implementation phase ran afterwards using their reports. The `quality-standards` skill was loaded before the analysis.
 
 **Hook tests (`node --test scripts/protect-source.test.js`)**
 
@@ -93,7 +95,7 @@ All numbers below were observed in this project. Nothing is estimated.
 
 - `claude plugin validate .` reported "Validation passed with warnings". The one warning is that the plugin has no icon.
 
-**Code review.** The reviewer reported 12 findings (4 High, 4 Medium, 4 Low, none Critical). They are not fixed, because the workflow may not change source. The main ones are the missing JSON 404 and error handlers and the missing type, format, uniqueness and id validation.
+**Code review.** The reviewer reported 14 findings (6 High, 3 Medium, 5 Low, none Critical). They are not fixed, because the workflow may not change source. The main ones are the missing JSON 404 and error handlers, the missing type, format, uniqueness and id validation, and a store that returns its internal objects.
 
 ## 6. Known limitations
 
