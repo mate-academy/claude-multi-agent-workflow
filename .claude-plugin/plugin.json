@@ -1,0 +1,5 @@
+{
+  "name": "quality-assistant",
+  "version": "0.1.0",
+  "description": "Code quality reviews and automated test generation for Claude Code."
+}

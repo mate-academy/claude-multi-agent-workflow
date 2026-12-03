@@ -92,3 +92,146 @@ The check confirms everything that can be read from your files:
 - a skill at `skills/<name>/SKILL.md` and a hook at `hooks/hooks.json`, with no hardcoded absolute paths (use `${CLAUDE_PLUGIN_ROOT}`);
 - `marketplace.json` is valid and lists your plugin under the same `name` as `plugin.json`;
 - `README.md` and a real `NOTES.md` are present.
+
+---
+
+## Quality Assistant Plugin
+
+**Name:** `quality-assistant`
+**Version:** `0.1.0`
+
+**Marketplace:** `quality-tools`
+
+### Purpose
+
+Code quality review and automated test generation for Claude Code, tested against the Express API in `course-api/`. One command reviews the API source, finds missing test scenarios, adds only the tests that pass against the current code, and then checks that nothing but test files changed.
+
+### Features
+
+- **Read-only code review.** The `code-reviewer` agent reports bugs, missing validation, error-handling gaps and maintainability issues, grouped by severity with file and line references.
+- **Test-gap analysis and test writing.** The `test-writer` agent finds missing test scenarios (analysis mode) and writes them (implementation mode).
+- **Existing behavior vs. required source changes.** Only tests that pass against the current code are written. Scenarios that need a source change are reported as follow-up recommendations and never written as failing tests.
+- **Baseline and verification.** The command records a test baseline and a SHA-256 manifest of the project, then compares both after the run.
+- **Shared standards.** The `quality-standards` skill holds the validation checklist, status codes, error shape and test conventions that the agents work from.
+- **Source protection hook.** A `PreToolUse` hook blocks Write and Edit on `course-api/` outside `course-api/tests/` (see [Hook protection](#hook-protection-and-its-limitations)).
+
+### Installation
+
+The repository is both the plugin and its marketplace (`quality-tools`). The marketplace can only be added from GitHub once these files are pushed.
+
+**From the development branch (before the work is merged).** Push the `build-quality-assistant` branch, then add the marketplace pinned to that branch:
+
+```
+/plugin marketplace add toffio17/claude-multi-agent-workflow#build-quality-assistant
+/plugin install quality-assistant@quality-tools
+```
+
+The `#<ref>` suffix pins the marketplace to a branch or tag, as described in the [Claude Code marketplace docs](https://code.claude.com/docs/en/discover-plugins). A pinned marketplace follows that branch. To switch to another ref, remove the marketplace and add it again with the new one.
+
+**After the work is merged.** Add the marketplace without a ref to use the default branch:
+
+```
+/plugin marketplace add toffio17/claude-multi-agent-workflow
+/plugin install quality-assistant@quality-tools
+```
+
+If the work is merged into another repository through a pull request, use that repository's `owner/repo` in place of `toffio17/claude-multi-agent-workflow`.
+
+**Without GitHub.** To try the plugin from a local clone without installing it, run `claude --plugin-dir .` from the repository root. Use `/reload-plugins` after editing.
+
+Marketplace installation from GitHub was tested on the `build-quality-assistant` branch and succeeded: `/plugin marketplace add toffio17/claude-multi-agent-workflow#build-quality-assistant` added the `quality-tools` marketplace, and `/plugin install quality-assistant@quality-tools` installed the plugin and made it active.
+
+Install the API's dependencies once so the tests can run:
+
+```
+cd course-api
+npm install
+```
+
+### Usage: the quality-check command
+
+```
+/quality-assistant:quality-check
+```
+
+Run it from the project root, the folder that contains `course-api/`. It stops before doing anything else if the baseline test suite has failures. It does not edit application source, `package.json`, lockfiles, config or docs. The only files it may create or change are inside `course-api/tests/`, and only the `test-writer` agent does that. It ends with a report that covers review findings, missing scenarios, tests added, baseline versus final results, verification results and follow-up actions.
+
+### Workflow architecture
+
+The command is the orchestrator. It runs commands and consolidates and verifies results, and it delegates all analysis and all test writing to the two agents.
+
+| Phase | What happens | Who |
+|-------|--------------|-----|
+| 1. Baseline | Run `npm test`. Save a copy of the original tests and a SHA-256 manifest of the whole project. Load the `quality-standards` skill. | Orchestrator |
+| 2. Parallel analysis | The two agents run together in one batch. A second manifest then confirms this phase changed nothing. | `code-reviewer` and `test-writer` (analysis mode) |
+| 3. Consolidation | Merge the two reports, remove duplicates, and split scenarios into "verifies existing behavior" and "requires a source change". | Orchestrator |
+| 4. Dependent implementation | Starts only after Phase 3. Writes the selected scenarios that match existing behavior. | `test-writer` (implementation mode) |
+| 5. Verification | Re-run the tests. Compare the final manifest and the original tests with the baseline. Scan added lines for `.skip`, `.only`, `todo` and `process.exit`. | Orchestrator |
+| 6. Report | Findings, scenarios, tests added, baseline versus final results, verification and follow-up. | Orchestrator |
+
+| Component | File | Scope |
+|-----------|------|-------|
+| Agent | `agents/code-reviewer.md` | Tools: `Read, Grep, Glob`. Model: `sonnet`. Never changes files. |
+| Agent | `agents/test-writer.md` | Tools: `Read, Grep, Glob, Write, Edit`. Model: `sonnet`. Touches only test files. |
+| Command | `commands/quality-check.md` | The six-phase workflow above. |
+| Skill | `skills/quality-standards/SKILL.md` | Standards only. It does not authorize any source change. |
+| Hook | `hooks/hooks.json` | Runs `scripts/protect-source.js` through `${CLAUDE_PLUGIN_ROOT}`. |
+| Script | `scripts/protect-source.js` | The hook's logic. `scripts/protect-source.test.js` is its test file. |
+
+### Hook protection and its limitations
+
+The hook runs before every Write or Edit. It allows writes under `course-api/tests/` and anywhere outside `course-api/`, and blocks writes to anything else inside `course-api/` (source, `package.json`, config, dependencies). It fails closed: malformed hook input, a missing path, a path it cannot resolve, or a permission or other unexpected filesystem error while locating `course-api/` is blocked. Only a genuinely missing `course-api/` is treated as nothing to protect. Paths are checked both as written and with symbolic links and junctions resolved, so a `tests/` link into the source tree does not make the source writable.
+
+**This is a guardrail against accidental edits, not a security boundary.** From the script's own notes:
+
+- Only the Write and Edit tools are checked. Bash commands (`sed -i`, redirects, `git checkout`, `npm install`), NotebookEdit, MCP filesystem tools, other programs and edits outside Claude Code are not.
+- A link swapped between the check and the write is not detected.
+- Hard links are not detectable.
+- Windows 8.3 short names, alternate data streams and Git Bash style paths (`/d/...`) are not normalized.
+- Case sensitivity is taken from the operating system, and per-directory overrides are not detected.
+- Only a folder named exactly `course-api` is protected.
+
+The command's end-of-run manifest comparison is a second, separate check. It catches changes made by any tool, but only after the fact, and it does not undo them.
+
+### Validation results
+
+The plugin was installed from the marketplace (`quality-tools`) and `/quality-assistant:quality-check` was run against `course-api/`, with these results:
+
+| | Tests | Pass | Fail | Skipped | Cancelled |
+|---|---|---|---|---|---|
+| Baseline | 26 | 26 | 0 | 0 | 0 |
+| Final | 47 | 47 | 0 | 0 | 0 |
+
+- Marketplace installation successful.
+- 26 baseline tests, unchanged and in their original order.
+- 21 additional tests generated: 20 in `course-api/tests/users.test.js` and 1 in `course-api/tests/health.test.js`.
+- 47 passing tests in total, with 0 failures, 0 skipped and 0 cancelled.
+- 14 code review findings (6 High, 3 Medium, 5 Low, none Critical). They need source changes and are not fixed. The main ones are the missing JSON 404 and error handlers, missing type, format, uniqueness and id validation, and a store that returns its internal objects.
+- Hook tests (`node --test scripts/protect-source.test.js`): 50 tests, 48 passed, 0 failed, 2 skipped (the two Windows file-symlink cases).
+- Fail-closed root detection corrected: the hook now treats only a genuinely missing `course-api/` as nothing to protect. Permission and other unexpected filesystem errors while looking for it block the edit.
+- Workflow permissions and `BASE` path clarified: the command permits exactly `git rev-parse --show-toplevel`, and `BASE` is documented as the actual temporary baseline path, substituted and double-quoted in every later command.
+- Parallel and sequential orchestration verified: the `code-reviewer` and `test-writer` (analysis mode) ran together in one batch, and the implementation phase ran afterwards using both reports.
+- All previous tests and the application source were preserved. The manifest comparison showed changes only in the two test files, and the original tests have no removed or reordered lines.
+
+### Directory structure
+
+```
+.
+├── .claude-plugin/
+│   ├── plugin.json
+│   └── marketplace.json
+├── agents/
+│   ├── code-reviewer.md
+│   └── test-writer.md
+├── commands/
+│   └── quality-check.md
+├── hooks/
+│   └── hooks.json
+├── scripts/
+│   ├── protect-source.js
+│   └── protect-source.test.js
+├── skills/
+│   └── quality-standards/
+│       └── SKILL.md
+└── course-api/          (the Express API the plugin works on)
+```
