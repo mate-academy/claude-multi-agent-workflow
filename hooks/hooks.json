@@ -1,0 +1,17 @@
+{
+  "description": "Lints each JavaScript or TypeScript file Claude edits, using the project's own ESLint",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/lint-edited-file.js\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "heshanviraj-plugins",
+  "description": "Claude Code plugins by heshanviraj.",
+  "owner": {
+    "name": "heshanviraj-eng"
+  },
+  "plugins": [
+    {
+      "name": "code-quality",
+      "source": "./",
+      "description": "A multi-agent code quality workflow: parallel reviews, tests for what they find, guided fixes, and linting on every edit."
+    }
+  ]
+}
