@@ -1,0 +1,16 @@
+{
+  "description": "quality-assistant: block Write/Edit on course-api/ application files; only course-api/tests/ may be modified. Guardrail, not a security boundary (see scripts/protect-source.js).",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/protect-source.js\""
+          }
+        ]
+      }
+    ]
+  }
+}

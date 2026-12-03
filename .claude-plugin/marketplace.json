@@ -1,0 +1,13 @@
+{
+  "name": "quality-tools",
+  "owner": {
+    "name": "Christophe Oger"
+  },
+  "plugins": [
+    {
+      "name": "quality-assistant",
+      "source": "./",
+      "description": "Multi-agent code quality workflow for the Express API in course-api/: a read-only code reviewer and a test-writing agent run through /quality-assistant:quality-check, which adds only tests, verifies the result against a baseline, and reports what needs a source change. Includes a quality-standards skill and a guardrail hook that blocks Write/Edit on course-api/ source outside course-api/tests/."
+    }
+  ]
+}
