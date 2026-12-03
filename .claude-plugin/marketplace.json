@@ -1,0 +1,13 @@
+{
+  "name": "sardor-plugins",
+  "owner": {
+    "name": "Sardor"
+  },
+  "plugins": [
+    {
+      "name": "code-quality",
+      "source": "./",
+      "description": "Parallel code review and coverage analysis, then test writing, with an API conventions skill and a lint hook."
+    }
+  ]
+}
