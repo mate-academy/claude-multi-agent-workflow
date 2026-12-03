@@ -1,0 +1,13 @@
+{
+  "name": "claude-multi-agent-workflow",
+  "owner": {
+    "name": "Maksim Shytsik"
+  },
+  "plugins": [
+    {
+      "name": "multi-agent-workflow",
+      "source": "./",
+      "description": "Scoped review and test-writer subagents orchestrated into a route-hardening workflow for Express APIs."
+    }
+  ]
+}
