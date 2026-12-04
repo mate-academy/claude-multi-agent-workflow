@@ -1,0 +1,6 @@
+{
+  "name": "code-quality",
+  "version": "0.1.0",
+  "description": "Code-quality workflow for the course-api Express app: a read-only API reviewer, a test writer, a /quality workflow command, an API conventions skill, and a syntax-check hook.",
+  "author": { "name": "Ivan Medvediev" }
+}
