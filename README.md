@@ -1,3 +1,31 @@
+# code-quality plugin
+
+A Claude Code plugin for the `course-api/` Express app. It bundles a read-only API reviewer, a test writer, a workflow command, a skill and a syntax-check hook.
+
+## Contents
+- `agents/api-reviewer.md` — read-only reviewer (`Read`, `Grep`, `Glob`, `sonnet`).
+- `agents/test-writer.md` — writes missing tests and runs `npm test` (`Read`, `Grep`, `Glob`, `Write`, `Edit`, `Bash`, `haiku`).
+- `commands/quality.md` — `/code-quality:quality`, runs review, lint and tests in parallel, then writes tests for the gaps.
+- `skills/api-conventions/SKILL.md` — the course-api routing, store and error-response conventions.
+- `hooks/hooks.json` + `hooks/scripts/check-syntax.js` — after each Write/Edit, runs `node --check` on JavaScript files.
+
+## Install
+```
+/plugin marketplace add <github-user>/<repo>
+/plugin install code-quality@code-quality-marketplace
+```
+
+Try it locally from the repo root: `claude --plugin-dir .`
+
+## Try it
+```
+cd course-api && npm install
+```
+Then in Claude Code run `/code-quality:quality` or `/code-quality:quality users routes`.
+
+---
+
+## Course brief
 ## Project — Ship your workflow as a plugin
  
 Across the course you've built scoped subagents, orchestrated them into workflows, written skills, commands, and hooks, and learned how a plugin packages all of it. Now you'll put it together into one real, shareable thing: a plugin that carries a multi-agent workflow, tested against a live codebase and published so anyone can install it with a single command.
