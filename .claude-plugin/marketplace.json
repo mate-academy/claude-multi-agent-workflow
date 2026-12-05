@@ -1,0 +1,13 @@
+{
+  "name": "yurii-sokol-plugins",
+  "owner": {
+    "name": "Yurii Sokol"
+  },
+  "plugins": [
+    {
+      "name": "api-quality-kit",
+      "source": "./",
+      "description": "Code-quality workflow for Express APIs: parallel review and test-gap analysis, then tests written for the gaps."
+    }
+  ]
+}
