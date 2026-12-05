@@ -1,0 +1,10 @@
+{
+  "name": "api-quality-kit",
+  "version": "0.1.0",
+  "description": "A code-quality workflow for Express APIs: parallel review and test-gap analysis, then tests written for the gaps.",
+  "author": {
+    "name": "Yurii Sokol"
+  },
+  "repository": "https://github.com/Yurii-Sokol/claude-multi-agent-workflow",
+  "license": "MIT"
+}
