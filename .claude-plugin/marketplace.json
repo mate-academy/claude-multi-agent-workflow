@@ -1,0 +1,13 @@
+{
+  "name": "api-quality-marketplace",
+  "owner": {
+    "name": "VyacheslavKokayko"
+  },
+  "plugins": [
+    {
+      "name": "api-quality",
+      "source": "./",
+      "description": "Parallel API review followed by automatic test writing for Express projects."
+    }
+  ]
+}

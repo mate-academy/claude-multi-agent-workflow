@@ -1,0 +1,5 @@
+{
+  "name": "api-quality",
+  "version": "1.0.0",
+  "description": "Multi-agent code quality workflow for Express APIs: parallel review, then test writing."
+}
