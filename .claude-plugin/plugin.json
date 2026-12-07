@@ -1,0 +1,6 @@
+{
+  "name": "code-quality",
+  "version": "0.1.0",
+  "description": "Review changes, find untested behaviour and write the missing tests in one command, with a lint hook and test conventions built in.",
+  "keywords": ["code-review", "testing", "quality", "workflow"]
+}

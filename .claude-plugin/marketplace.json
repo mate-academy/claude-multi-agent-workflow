@@ -1,0 +1,15 @@
+{
+  "name": "julia-plugins",
+  "owner": { "name": "juliaazeva-maker" },
+  "metadata": {
+    "description": "Plugins from the Claude Code course."
+  },
+  "plugins": [
+    {
+      "name": "code-quality",
+      "source": "./",
+      "description": "Review changes and write the missing tests in one command, plus a lint hook and API test conventions.",
+      "category": "development"
+    }
+  ]
+}
