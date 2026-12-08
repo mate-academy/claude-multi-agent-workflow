@@ -1,0 +1,16 @@
+{
+  "name": "kodree-local-practice",
+  "owner": {
+    "name": "Kodree local practice"
+  },
+  "plugins": [
+    {
+      "name": "course-api-quality",
+      "source": "./",
+      "description": "A scoped review and test workflow for the course API."
+    }
+  ],
+  "metadata": {
+    "description": "Local catalog for the Express API quality capstone."
+  }
+}
