@@ -1,0 +1,7 @@
+{
+  "name": "quality-gate",
+  "version": "1.0.1",
+  "description": "Hunts bugs and reviews your changes in parallel, then proves findings with tests. Lints files Claude edits and can require passing tests before it finishes.",
+  "author": { "name": "Olha Shcherbatiuk" },
+  "keywords": ["code-review", "bugs", "testing", "lint"]
+}
