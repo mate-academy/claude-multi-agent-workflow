@@ -1,0 +1,12 @@
+{
+  "name": "quality-gate-marketplace",
+  "description": "Tools for checking code before it is merged.",
+  "owner": { "name": "Olha Shcherbatiuk" },
+  "plugins": [
+    {
+      "name": "quality-gate",
+      "source": "./",
+      "description": "Bug hunting, code review and test writing for your changes, plus lint-on-edit."
+    }
+  ]
+}
