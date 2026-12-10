@@ -1,0 +1,13 @@
+{
+  "name": "course-quality-kit-marketplace",
+  "owner": {
+    "name": "Course participant"
+  },
+  "plugins": [
+    {
+      "name": "course-quality-kit",
+      "source": "./",
+      "description": "Code review and API test-writing workflow for the Express course API, with a test.only guard hook."
+    }
+  ]
+}
