@@ -1,0 +1,5 @@
+{
+  "name": "course-quality-kit",
+  "version": "0.1.0",
+  "description": "Code review and API test-writing workflow for the Express course API, with a test.only guard hook."
+}
