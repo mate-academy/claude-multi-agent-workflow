@@ -1,0 +1,5 @@
+{
+  "name": "api-quality",
+  "version": "0.1.0",
+  "description": "Reviews, tests and fixes the course-api Express service: a read-only convention reviewer, a fixer that edits code, a ship-check workflow command, an API conventions skill, and a lint hook."
+}

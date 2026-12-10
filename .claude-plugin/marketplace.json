@@ -1,0 +1,14 @@
+{
+  "name": "course-marketplace",
+  "description": "Marketplace for the Claude Code course plugins.",
+  "owner": {
+    "name": "targanich"
+  },
+  "plugins": [
+    {
+      "name": "api-quality",
+      "source": "./",
+      "description": "Review, test and fix the course-api Express service with scoped subagents, a ship-check workflow, an API conventions skill and a lint hook."
+    }
+  ]
+}
