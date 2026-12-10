@@ -20,4 +20,4 @@ The API test and lint commands expect its Node dependencies; install only inside
 
 From this folder, run `claude --plugin-dir .` to load it for a session only. In that session, try `/course-api-quality:review-and-test GET /users/:id should return 404 and a JSON error for a missing user`. Expect `course-api-quality:contract-reviewer` and `course-api-quality:contract-test-writer` to run in parallel; the coordinator waits for both, reviews the diff, then runs test and lint. The writer may edit only tests. The `course-api-quality:api-contract-check` skill provides the check rubric, and edits to test files trigger the nonblocking syntax advisory.
 
-No repository was published and no marketplace was registered in your Claude installation. The local catalog could be added by path and the install name is `course-api-quality@kodree-local-practice` if you later choose to install it.
+For the tested GitHub marketplace install, use the project-scoped commands and see the verification results in [NOTES.md](NOTES.md).
