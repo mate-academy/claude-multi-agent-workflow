@@ -1,0 +1,13 @@
+{
+  "name": "qa-kit-marketplace",
+  "owner": {
+    "name": "Ahavrush"
+  },
+  "plugins": [
+    {
+      "name": "qa-kit",
+      "source": "./",
+      "description": "Reviews Express routes and finds test gaps in parallel, then writes the missing tests."
+    }
+  ]
+}

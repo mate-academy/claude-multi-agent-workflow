@@ -1,0 +1,5 @@
+{
+  "name": "qa-kit",
+  "version": "0.1.0",
+  "description": "Code quality workflow for Express APIs: parallel route review and test-gap analysis, then tests for the gaps."
+}
