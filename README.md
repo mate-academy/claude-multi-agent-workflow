@@ -1,3 +1,68 @@
+# code-quality
+
+`code-quality` is a Claude Code plugin that bundles a multi-agent code quality workflow. A single command reviews an Express API, finds missing test coverage, writes the missing tests, and then runs the tests and the linter. It is exercised against the example Express API in `course-api/`.
+
+## Components
+
+| Type | Name | Purpose |
+| --- | --- | --- |
+| Subagent | `code-quality:code-reviewer` | Read-only reviewer (`Read`, `Grep`, `Glob`). Reports bugs and quality issues with severity, location, explanation and a recommended fix. Never edits files. |
+| Subagent | `code-quality:test-writer` | Test engineer (`Read`, `Grep`, `Glob`, `Write`, `Edit`). In analysis mode it reports coverage gaps; in implementation mode it writes tests under `course-api/tests/`. Never changes production code. |
+| Command | `/code-quality:quality-check` | Runs the whole workflow (see below). |
+| Skill | `code-quality:express-testing` | Testing conventions for `course-api/tests/`: `node:test`, `node:assert`, supertest, CommonJS, flat test names, `store.reset()` before each test. |
+| Hook | `PostToolUse` on `Edit\|Write` | `hooks/check-js.js` runs `node --check` on a modified `.js` file under `course-api/` and reports syntax errors back to Claude. The script is referenced through `${CLAUDE_PLUGIN_ROOT}`. |
+
+## Workflow
+
+`/code-quality:quality-check` runs four stages:
+
+1. **Parallel analysis.** `code-reviewer` (review of `server.js`, `routes/`, `db/`) and `test-writer` in analysis mode (coverage gaps in `course-api/tests/`) are launched together. Neither modifies any file.
+2. **Dependent implementation.** After both have finished, the command loads the `code-quality:express-testing` skill and launches `test-writer` in implementation mode, passing it both results and the testing conventions. It writes or updates tests only under `course-api/tests/`.
+3. **Verification.** The command itself runs `npm test` and then `npm run lint` in `course-api/` and reports the real results. Failing tests are reported as they are; production code is not fixed and tests are not weakened to make them pass.
+4. **Final report.** Review findings, coverage gaps, changed test files, verification results and recommendations.
+
+## Local usage
+
+From the repository root:
+
+```bash
+cd course-api && npm install && cd ..   # once
+claude --plugin-dir .
+```
+
+Inside the session, run `/reload-plugins` after editing plugin files, then start the workflow:
+
+```
+/code-quality:quality-check
+```
+
+## Install from the marketplace
+
+The repository is also a marketplace named `code-quality-tools`, which lists the `code-quality` plugin (`source: "./"`):
+
+```
+/plugin marketplace add Julia15031988/claude-multi-agent-workflow
+/plugin install code-quality@code-quality-tools
+```
+
+The workflow targets the Express API in `course-api/`, so run it from a checkout of this repository after `npm install` in `course-api/`.
+
+## Layout
+
+```
+.claude-plugin/plugin.json         plugin manifest (name, version)
+.claude-plugin/marketplace.json    marketplace catalog
+agents/                            code-reviewer.md, test-writer.md
+commands/                          quality-check.md
+skills/express-testing/SKILL.md    testing conventions
+hooks/                             hooks.json, check-js.js
+course-api/                        example Express API under test
+```
+
+Current version: `0.1.0`. `NOTES.md` is not written yet.
+
+---
+
 ## Project — Ship your workflow as a plugin
  
 Across the course you've built scoped subagents, orchestrated them into workflows, written skills, commands, and hooks, and learned how a plugin packages all of it. Now you'll put it together into one real, shareable thing: a plugin that carries a multi-agent workflow, tested against a live codebase and published so anyone can install it with a single command.

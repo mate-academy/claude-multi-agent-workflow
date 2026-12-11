@@ -1,0 +1,18 @@
+{
+  "description": "Check the JavaScript syntax of course-api files after Claude edits them",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/check-js.js"],
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

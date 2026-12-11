@@ -1,0 +1,13 @@
+{
+  "name": "code-quality-tools",
+  "owner": {
+    "name": "Yuliia Okhrymenko"
+  },
+  "plugins": [
+    {
+      "name": "code-quality",
+      "source": "./",
+      "description": "Multi-agent code quality workflow for Express APIs: parallel review and coverage analysis, then test writing."
+    }
+  ]
+}
