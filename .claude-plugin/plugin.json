@@ -1,0 +1,8 @@
+{
+  "name": "course-api-quality",
+  "version": "0.1.0",
+  "description": "Review an Express API change, add focused tests, and run the quality gate.",
+  "author": {
+    "name": "Kodree local practice"
+  }
+}

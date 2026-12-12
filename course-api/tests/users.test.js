@@ -18,6 +18,14 @@ test('GET /users/:id returns 404 for a missing user', async () => {
   assert.equal(res.status, 404);
 });
 
+test('GET /users/999 returns 404 with a JSON error body', async () => {
+  const res = await request(app).get('/users/999');
+  assert.equal(res.status, 404);
+  assert.match(res.headers['content-type'], /application\/json/);
+  assert.equal(typeof res.body.error, 'string');
+  assert.ok(res.body.error.length > 0);
+});
+
 test('POST /users creates a user', async () => {
   const res = await request(app)
     .post('/users')
@@ -25,6 +33,17 @@ test('POST /users creates a user', async () => {
   assert.equal(res.status, 201);
   assert.equal(res.body.name, 'Grace Hopper');
   assert.ok(res.body.id);
+});
+
+test('POST /users without an email returns 400 with a JSON error and creates no user', async () => {
+  const res = await request(app).post('/users').send({ name: 'Linus Example' });
+  assert.equal(res.status, 400);
+  assert.match(res.headers['content-type'], /application\/json/);
+  assert.equal(typeof res.body.error, 'string');
+  assert.ok(res.body.error.length > 0);
+
+  const list = await request(app).get('/users');
+  assert.equal(list.body.length, 2);
 });
 
 test('PUT /users/:id updates an existing user', async () => {
