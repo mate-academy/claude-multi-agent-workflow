@@ -1,0 +1,17 @@
+{
+  "description": "Lint every JavaScript file Claude writes or edits with the project's own ESLint, and send lint errors back to Claude.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/lint-edited-file.js\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
