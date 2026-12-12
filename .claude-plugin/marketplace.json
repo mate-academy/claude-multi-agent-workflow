@@ -1,0 +1,12 @@
+{
+  "name": "walther-db-plugins",
+  "description": "Plugins by Walther-DB.",
+  "owner": { "name": "Walther-DB" },
+  "plugins": [
+    {
+      "name": "code-quality",
+      "source": "./",
+      "description": "Review code, write tests and keep it lint-clean with a multi-agent workflow."
+    }
+  ]
+}

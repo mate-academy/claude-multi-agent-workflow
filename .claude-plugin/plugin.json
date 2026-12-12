@@ -1,0 +1,6 @@
+{
+  "name": "code-quality",
+  "version": "0.1.0",
+  "description": "Review code, write tests and keep it lint-clean with a multi-agent workflow.",
+  "author": { "name": "Walther-DB" }
+}
