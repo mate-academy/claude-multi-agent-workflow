@@ -1,0 +1,14 @@
+{
+  "name": "api-quality-marketplace",
+  "description": "Marketplace that offers the api-quality plugin.",
+  "owner": {
+    "name": "Anton Shpachuk"
+  },
+  "plugins": [
+    {
+      "name": "api-quality",
+      "source": "./",
+      "description": "Parallel code review and coverage mapping, then a test writer that fills the gaps, plus an ESLint hook."
+    }
+  ]
+}
