@@ -1,0 +1,11 @@
+{
+  "name": "course-tools",
+  "owner": { "name": "trexluix2000" },
+  "plugins": [
+    {
+      "name": "quality-kit",
+      "source": "./",
+      "description": "Review a route, check its docs and fill in missing tests with one command."
+    }
+  ]
+}
