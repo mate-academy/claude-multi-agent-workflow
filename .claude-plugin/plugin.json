@@ -1,0 +1,5 @@
+{
+  "name": "quality-kit",
+  "version": "1.0.0",
+  "description": "Review a route, check its docs and fill in missing tests with one command."
+}
