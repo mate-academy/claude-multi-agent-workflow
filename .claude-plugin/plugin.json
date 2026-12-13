@@ -1,0 +1,5 @@
+{
+  "name": "code-quality",
+  "version": "0.1.0",
+  "description": "Review, test-gap and test-writing workflow for Express APIs"
+}
