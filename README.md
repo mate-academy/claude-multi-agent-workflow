@@ -9,6 +9,8 @@ A Claude Code plugin that checks one API route end to end with a single command.
 /plugin install quality-kit@course-tools
 ```
 
+Until the plugin is merged into `main`, add the branch that holds it instead: `/plugin marketplace add https://github.com/trexluix2000/claude-multi-agent-workflow.git#build-plugin`.
+
 To try it without installing, run `claude --plugin-dir .` from the repository root. Run `npm install` in `course-api/` first.
 
 ## What it adds
