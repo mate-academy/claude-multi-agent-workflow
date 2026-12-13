@@ -1,0 +1,13 @@
+{
+  "name": "rkarchagin-marketplace",
+  "owner": {
+    "name": "rkarchagin"
+  },
+  "plugins": [
+    {
+      "name": "code-quality",
+      "source": "./",
+      "description": "Review, test-gap and test-writing workflow for Express APIs"
+    }
+  ]
+}
