@@ -1,0 +1,16 @@
+{
+  "name": "liana-tools",
+  "owner": {
+    "name": "Lianahryb"
+  },
+  "plugins": [
+    {
+      "name": "api-check",
+      "source": "./",
+      "description": "Review Express API contracts and add missing regression tests."
+    }
+  ],
+  "metadata": {
+    "description": "Claude Code tools for reviewing Express APIs and testing their contracts."
+  }
+}
