@@ -7,7 +7,7 @@
 Install:
 
 ```
-/plugin marketplace add <your-github-user>/<this-repo>
+/plugin marketplace add viacheslav-kolesnyk/claude-multi-agent-workflow
 /plugin install code-quality@code-quality-marketplace
 ```
 
