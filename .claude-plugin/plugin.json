@@ -1,0 +1,6 @@
+{
+  "name": "code-quality",
+  "version": "0.1.0",
+  "description": "Multi-agent code quality workflow: parallel review and test-gap scan, then a fix-up step.",
+  "author": { "name": "Viakol" }
+}
