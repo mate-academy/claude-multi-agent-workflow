@@ -1,0 +1,11 @@
+{
+  "name": "code-quality-marketplace",
+  "owner": { "name": "Viakol" },
+  "plugins": [
+    {
+      "name": "code-quality",
+      "source": "./",
+      "description": "Parallel code review + test-gap scan, followed by a test-writing fix-up step."
+    }
+  ]
+}
