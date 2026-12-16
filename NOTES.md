@@ -23,7 +23,7 @@ From a local clone: `claude --plugin-dir .` in the repo root, then `/reload-plug
 ## Orchestration decision — what runs in parallel, what waits
 
 - **Parallel (Step 1):** reviewer A (`routes/`), reviewer B (`db/` + `server.js`) and the test/lint baseline. None of them needs another's result, and they only read, so they cannot conflict. Running them together makes the slowest part of the workflow take the time of one review instead of three.
-- **Sequential (Step 2):** the test writer waits for both reviewers, because its input *is* their merged findings — it has nothing to test until the review is done. Merging first also removes duplicates that two reviewers may both report.
+- **Sequential (Step 2):** the test writer waits for both reviewers, because its input *is* their merged findings — it has nothing to test until the review is done. Merging first also removes duplicates that two reviewers may both report, and splits findings into `[request]` (shown by one HTTP request → a test) and `[code]` (conventions, module boundaries, in-process risks → report only). Mentor review 16.12.: the first checklist mixed the two and called "store returns its own object" an API risk; an HTTP caller only gets a serialized copy, so it is now a low, in-process code finding.
 - **Last (Step 3):** the report waits for everything, because it compares the baseline with the new test results.
 - Fixing application code is deliberately left out: a person reads the report first, then decides what to fix.
 

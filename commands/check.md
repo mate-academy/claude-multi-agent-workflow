@@ -14,7 +14,7 @@ Send these in **one message** so they run together:
 None of these needs another's result, so do not wait between them.
 
 ## Step 2 — dependent (waits for A and B)
-When A and B are both back, merge their findings into one list, drop duplicates, and keep only findings that a request to the API can show (skip pure style). If the merged list is empty, skip to Step 3.
+When A and B are both back, merge their findings into one list, drop duplicates, and split them: `[request]` findings go to the test writer; `[code]` findings (conventions, module boundaries, in-process risks) are kept for the report only, because no request can show them. If there are no `[request]` findings, skip to Step 3.
 
 Then give the merged list to the `api-quality:test-writer` subagent: one test per finding, in API's `tests/` folder, asserting the expected behaviour; run `npm test`. This step must come after Step 1, because the tests are written **from** the review findings.
 
@@ -24,7 +24,7 @@ Reply with one short report and nothing else:
 ```
 API QUALITY CHECK — <API>
 Baseline: tests <x>/<y> passing · lint <n> errors
-Findings: <n> (<high> high · <medium> medium · <low> low)
+Findings: <n> (<high> high · <medium> medium · <low> low) · <r> request · <c> code-only
 New tests: <n> added · <passing> pass · <failing> fail (failing = bug proved)
 Next: <the one fix you would do first, and why>
 ```
