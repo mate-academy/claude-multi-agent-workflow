@@ -1,0 +1,10 @@
+{
+  "name": "api-quality",
+  "version": "0.1.0",
+  "description": "Code-quality workflow for Express APIs: a read-only reviewer, a test writer, one /check workflow command, a review-checklist skill and a lint-on-edit hook.",
+  "author": {
+    "name": "Eva Becvarova"
+  },
+  "license": "MIT",
+  "keywords": ["code-review", "tests", "express", "quality", "subagents"]
+}
