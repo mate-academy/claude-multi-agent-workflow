@@ -1,0 +1,13 @@
+{
+  "name": "api-quality-marketplace",
+  "owner": {
+    "name": "tetianamohorian23"
+  },
+  "plugins": [
+    {
+      "name": "api-quality",
+      "source": "./",
+      "description": "Review and test the course Express API with a coordinated Claude Code workflow."
+    }
+  ]
+}

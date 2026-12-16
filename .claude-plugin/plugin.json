@@ -1,0 +1,5 @@
+{
+  "name": "api-quality",
+  "version": "1.0.0",
+  "description": "Review and test the course Express API with a coordinated Claude Code workflow."
+}
