@@ -1,0 +1,17 @@
+{
+  "name": "api-quality-marketplace",
+  "owner": {
+    "name": "Eva Becvarova"
+  },
+  "metadata": {
+    "description": "Marketplace for the api-quality plugin (Claude Code course project)."
+  },
+  "plugins": [
+    {
+      "name": "api-quality",
+      "source": "./",
+      "description": "Parallel API review, tests for every finding and a lint-on-edit hook, in one /check command.",
+      "version": "0.1.0"
+    }
+  ]
+}
