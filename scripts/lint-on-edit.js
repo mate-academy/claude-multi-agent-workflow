@@ -5,10 +5,13 @@
  * Claude Code sends the tool call as JSON on stdin. If the edited file is
  * JavaScript inside a project that uses ESLint, run that project's own ESLint
  * on just that file. On lint errors, print them to stderr and exit 2, which
- * Claude Code feeds back to Claude so it can fix them straight away.
+ * Claude Code feeds back to Claude so it can fix them straight away. If ESLint
+ * itself fails (config error or crash, ESLint exit 2), can't start or times
+ * out, that is reported the same way: it is never treated as a clean lint.
  *
- * Anything else (not a JS file, no ESLint installed, bad input) exits 0
- * quietly: a lint hook should never get in the way of unrelated edits.
+ * Files the hook doesn't apply to (not JS, no ESLint in the project, bad
+ * input) exit 0 quietly: a lint hook should never get in the way of
+ * unrelated edits.
  */
 const fs = require('fs');
 const path = require('path');
@@ -100,14 +103,55 @@ function main() {
     timeout: LINT_TIMEOUT_MS,
   });
 
-  // ESLint exits 1 when the file has lint errors (warnings alone exit 0).
-  if (result.status === 1) {
-    process.stderr.write(
-      `ESLint found errors in ${path.relative(projectDir, file)} — fix them:\n${result.stdout}`
-    );
-    return 2;
+  return reportResult(result, path.relative(projectDir, file));
+}
+
+/**
+ * Turn ESLint's outcome into the hook's exit code.
+ *
+ * Only a clean run (ESLint exit 0) counts as success. Lint errors, an ESLint
+ * crash or config error (exit 2), a process that failed to start, timed out
+ * or was killed all exit 2, so Claude is told and never assumes the file
+ * passed when it was never actually linted.
+ */
+function reportResult(result, relFile) {
+  // spawnSync sets `error` when the process couldn't start or hit the timeout.
+  if (result.error) {
+    const reason = result.error.code === 'ETIMEDOUT'
+      ? `timed out after ${LINT_TIMEOUT_MS / 1000}s`
+      : `could not run (${result.error.code || result.error.message})`;
+    return fail(`ESLint ${reason}, so ${relFile} was NOT linted.`);
   }
-  return 0;
+  // A null status means the process was killed by a signal before finishing.
+  if (result.status === null) {
+    return fail(`ESLint was killed (${result.signal}), so ${relFile} was NOT linted.`);
+  }
+
+  switch (result.status) {
+    case 0:
+      return 0; // Clean, or warnings only.
+    case 1:
+      return fail(`ESLint found errors in ${relFile} — fix them:\n${result.stdout}`);
+    case 2:
+      // Exit 2 is ESLint's own failure: a broken config, a missing plugin or
+      // a crash. The file was not linted; the cause is in stderr.
+      return fail(
+        `ESLint could not lint ${relFile} (exit 2: configuration problem or crash). ` +
+          `Fix it if your edit caused it (for example a change to eslint.config.js); ` +
+          `otherwise tell the user lint is not running.\n${result.stderr || result.stdout}`
+      );
+    default:
+      return fail(
+        `ESLint exited with unexpected code ${result.status}, so ${relFile} may not be linted.\n` +
+          `${result.stderr || result.stdout}`
+      );
+  }
+}
+
+/** Print a message for Claude on stderr and return the hook's blocking exit code. */
+function fail(message) {
+  process.stderr.write(message.trimEnd() + '\n');
+  return 2;
 }
 
 process.exit(main());
