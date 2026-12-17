@@ -1,0 +1,12 @@
+{
+  "name": "api-quality-marketplace",
+  "owner": { "name": "tobywipebookcode" },
+  "plugins": [
+    {
+      "name": "api-quality",
+      "source": "./",
+      "description": "Review, test and lint an Express API with a multi-agent workflow.",
+      "version": "0.1.0"
+    }
+  ]
+}
