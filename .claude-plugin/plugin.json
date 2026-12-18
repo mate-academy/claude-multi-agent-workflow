@@ -1,0 +1,9 @@
+{
+  "name": "code-quality-kit",
+  "version": "0.1.0",
+  "description": "Code quality toolkit: a read-only reviewer, a test-fixing agent, a one-word quality workflow, a convention-check skill, and a syntax-check hook.",
+  "author": {
+    "name": "shafran-andriy"
+  },
+  "license": "MIT"
+}
