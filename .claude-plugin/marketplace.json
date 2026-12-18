@@ -1,0 +1,14 @@
+{
+  "name": "code-quality-kit-marketplace",
+  "owner": {
+    "name": "shafran-andriy"
+  },
+  "description": "Marketplace for code-quality-kit, a plugin for reviewing, testing and fixing the course API.",
+  "plugins": [
+    {
+      "name": "code-quality-kit",
+      "source": "./",
+      "description": "Code quality toolkit: scoped review and test-fixing subagents, a /quality-check workflow, a convention-check skill, and a syntax-check hook."
+    }
+  ]
+}
