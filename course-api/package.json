@@ -7,8 +7,9 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "test": "node --test",
-    "lint": "eslint server.js routes db tests"
+    "test": "node --test tests/",
+    "test:coverage": "node --test --experimental-test-coverage tests/",
+    "lint": "eslint server.js routes db tests .claude/hooks"
   },
   "dependencies": {
     "express": "^4.19.2"
