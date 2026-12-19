@@ -13,7 +13,7 @@ Run `/code-quality:check` before you commit. It reviews your uncommitted change 
 | Piece | Name once installed | What it is |
 |---|---|---|
 | Command | `/code-quality:check` | The workflow, triggered by one word. Takes an optional scope: files, a folder, or a git range. |
-| Subagent | `code-quality:code-reviewer` | Thorough reviewer (Opus). Runs lint, tests and read-only git; never edits code. |
+| Subagent | `code-quality:code-reviewer` | Thorough reviewer (Opus). Read/Grep/Glob only; `/check` gives it the diff, lint and test output. |
 | Subagent | `code-quality:code-reviewer-quick` | Fast reviewer for one-file edits (Sonnet). Read/Grep/Glob only. |
 | Subagent | `code-quality:test-writer` | Writes and updates tests (Sonnet): coverage, gap or spec-first mode. Writes test files only. |
 | Skill | `code-quality:express-endpoint` | Checklist for adding or changing an Express endpoint so it passes review the first time. |
@@ -23,16 +23,18 @@ Run `/code-quality:check` before you commit. It reviews your uncommitted change 
 
 ```
 1. Scope          coordinator: list changed files, find package.json, tiny or normal?
+                  collect the diff and lint output for the reviewer
                         │
 2. ┌───────────────────┴───────────────────┐   in parallel
    code-reviewer                      test-writer
-   (production code, lint only)       (coverage mode)
+   (production code + evidence)       (coverage mode)
    └───────────────────┬───────────────────┘
 3. Merge          coordinator: blocking problems + remaining test gaps
                         │
 4. Fill gaps      test-writer in gap mode (skipped if there are none)
                         │
-5. Final review   code-reviewer: full test suite, lint, verdict
+5. Final review   coordinator runs the full suite and lint;
+                  code-reviewer judges them with the code and new tests
                         │
 6. Report         one summary; fixes only after you approve them
 ```
@@ -41,13 +43,17 @@ For a tiny change (one file, about 20 lines), `code-reviewer-quick` does the ste
 
 ### The guard
 
+Both reviewers are strictly read-only (Read/Grep/Glob), so the only subagent that can run commands or write files is `test-writer`. `/code-quality:check` runs the diff, lint and tests itself and passes the output to the reviewers.
+
 Plugin subagents ignore `hooks:` in their own frontmatter, so the limits are enforced by one plugin-level hook. `hooks/hooks.json` runs `node "${CLAUDE_PLUGIN_ROOT}/scripts/agent-guard.js"`, which reads `agent_type` from the hook input and applies that agent's rules:
 
 | Agent | May run | May write |
 |---|---|---|
-| `code-reviewer` | `npm run lint`, `npm test`, read-only `git diff/log/status/show` | only its memory folder, `.claude/agent-memory/code-quality-code-reviewer/` |
+| `code-reviewer` | nothing | nothing |
 | `code-reviewer-quick` | nothing | nothing |
-| `test-writer` | the above plus `npm run test:coverage` | only files inside a `tests/`, `test/` or `__tests__/` folder |
+| `test-writer` | `npm run lint`, `npm test`, `npm run test:coverage`, read-only `git diff/log/status/show` | only files inside a `tests/`, `test/` or `__tests__/` folder |
+
+The reviewers have no Bash or write tools at all; their "nothing" rules are a second line of defence in case one is ever added by mistake.
 
 The npm commands also work as `npm --prefix <folder> ...`, for projects where `package.json` isn't at the root. Git commands accept only a fixed list of read-only flags; pipes, chaining, quotes, absolute paths and `..` are refused. The guard fails closed: any error, a missing `node`, or a missing script blocks the call. The main session and other plugins' agents are never affected.
 

@@ -18,14 +18,15 @@ const PLUGIN = 'code-quality';
 
 // Bash profiles: exact npm commands (optionally `npm --prefix <dir> ...`) plus read-only git.
 const NPM_COMMANDS = {
-  reviewer: ['npm run lint', 'npm test'],
   'test-writer': ['npm run lint', 'npm test', 'npm run test:coverage'],
 };
 
 // Per agent: bash = an NPM_COMMANDS profile or null (no Bash at all);
-// write = 'tests' (test files only), 'memory' (its own memory folder) or null.
+// write = 'tests' (test files only) or null (no writes at all).
+// Both reviewers are read-only (Read/Grep/Glob). Their rules are a second line
+// of defence in case a tool is ever added to their frontmatter by mistake.
 const POLICIES = {
-  [`${PLUGIN}:code-reviewer`]: { bash: 'reviewer', write: 'memory' },
+  [`${PLUGIN}:code-reviewer`]: { bash: null, write: null },
   [`${PLUGIN}:code-reviewer-quick`]: { bash: null, write: null },
   [`${PLUGIN}:test-writer`]: { bash: 'test-writer', write: 'tests' },
 };
@@ -42,10 +43,6 @@ const SAFE_CHARS = /^[A-Za-z0-9 ._/~^@:+=-]*$/;
 const TEST_DIRS = new Set(['tests', 'test', '__tests__']);
 
 class Deny extends Error {}
-
-function memoryDir(agentType) {
-  return path.join('.claude', 'agent-memory', agentType.replace(':', '-'));
-}
 
 function checkBash(cmd, profile, agent) {
   if (!profile) throw new Deny(`${agent} may not run shell commands. Read the code instead.`);
@@ -102,13 +99,8 @@ function realResolve(p) {
   return path.join(fs.realpathSync.native(current), ...rest);
 }
 
-function checkWrite(file, rule, agent, agentType, root) {
-  const where =
-    rule === 'tests'
-      ? 'test files (inside a tests/, test/ or __tests__/ folder)'
-      : rule === 'memory'
-        ? `its memory folder ${memoryDir(agentType)}/`
-        : null;
+function checkWrite(file, rule, agent, root) {
+  const where = rule === 'tests' ? 'test files (inside a tests/, test/ or __tests__/ folder)' : null;
   const hint = where
     ? `${agent} may only write ${where}. Report problems instead of editing other files.`
     : `${agent} may not write files. Report problems instead.`;
@@ -121,14 +113,8 @@ function checkWrite(file, rule, agent, agentType, root) {
   const rel = path.relative(realRoot, target);
   if (rel === '' || rel.startsWith('..') || path.isAbsolute(rel)) throw new Deny(`${hint} Blocked: ${file}`);
 
-  if (rule === 'memory') {
-    // Not realpath'd on purpose: a memory folder that is a symlink out of the project matches nothing.
-    const mem = path.resolve(realRoot, memoryDir(agentType));
-    if (target.startsWith(mem + path.sep)) return;
-  } else {
-    const dirs = rel.split(path.sep).slice(0, -1);
-    if (dirs.some((d) => TEST_DIRS.has(d))) return;
-  }
+  const dirs = rel.split(path.sep).slice(0, -1);
+  if (dirs.some((d) => TEST_DIRS.has(d))) return;
   throw new Deny(`${hint} Blocked: ${file}`);
 }
 
@@ -144,7 +130,7 @@ function decide(input, env = process.env) {
 
   if (tool === 'Bash') return checkBash(toolInput.command, policy.bash, agent);
   if (tool === 'Edit' || tool === 'Write' || tool === 'NotebookEdit') {
-    return checkWrite(toolInput.file_path || toolInput.notebook_path, policy.write, agent, agentType, root);
+    return checkWrite(toolInput.file_path || toolInput.notebook_path, policy.write, agent, root);
   }
   // Any other tool: the matchers in hooks.json don't send it here.
 }
@@ -170,4 +156,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { POLICIES, PLUGIN, memoryDir };
+module.exports = { POLICIES, PLUGIN };

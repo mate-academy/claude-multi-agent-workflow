@@ -12,6 +12,10 @@ const pluginRoot = path.join(__dirname, '..');
 const guard = path.join(pluginRoot, 'scripts', 'agent-guard.js');
 const { POLICIES, PLUGIN } = require(guard);
 
+// Hardcoded absolute paths: Unix home/system paths, and Windows drive paths
+// with one backslash (C:\Users\...) or the JSON-escaped two (C:\\Users).
+const ABSOLUTE_PATH = /["'`\s(](\/(Users|home|root|var|etc|opt|private|tmp)\/)|[A-Za-z]:\\/;
+
 const REVIEWER = `${PLUGIN}:code-reviewer`;
 const QUICK = `${PLUGIN}:code-reviewer-quick`;
 const WRITER = `${PLUGIN}:test-writer`;
@@ -40,7 +44,7 @@ function runGuard(input, projectDir = pluginRoot) {
   );
 }
 
-const bash = (command, agentType = REVIEWER) =>
+const bash = (command, agentType = WRITER) =>
   runGuard({ agent_type: agentType, tool_name: 'Bash', tool_input: { command } });
 
 describe('who the guard applies to', () => {
@@ -75,7 +79,7 @@ describe('Bash rules', () => {
     'git status --short',
     '  git  diff  --stat  ',
   ]) {
-    test(`code-reviewer may run: ${JSON.stringify(command)}`, () => {
+    test(`test-writer may run: ${JSON.stringify(command)}`, () => {
       assert.equal(bash(command).decision, 'allow');
     });
   }
@@ -95,7 +99,7 @@ describe('Bash rules', () => {
     'git diff ~/.ssh/id_rsa',
     'git push',
     'npm test -- --test-reporter=spec',
-    'npm run test:coverage',
+    'npm run build',
     'npm --prefix ../other test',
     'npm --prefix /tmp test',
     'npm --prefix course-api run build',
@@ -111,7 +115,7 @@ describe('Bash rules', () => {
     'rm -rf tests',
     '',
   ]) {
-    test(`code-reviewer may not run: ${JSON.stringify(command)}`, () => {
+    test(`test-writer may not run: ${JSON.stringify(command)}`, () => {
       assert.equal(bash(command).decision, 'deny');
     });
   }
@@ -121,18 +125,20 @@ describe('Bash rules', () => {
     assert.equal(bash('npm --prefix course-api run test:coverage', WRITER).decision, 'allow');
   });
 
-  test('code-reviewer-quick may not run any command', () => {
-    for (const command of ['npm test', 'git diff', 'ls']) {
-      const { decision, reason } = bash(command, QUICK);
-      assert.equal(decision, 'deny');
-      assert.match(reason, /^code-reviewer-quick may not run shell commands/);
-    }
-  });
+  for (const [agentType, name] of [[REVIEWER, 'code-reviewer'], [QUICK, 'code-reviewer-quick']]) {
+    test(`${name} may not run any command, not even lint, tests or git diff`, () => {
+      for (const command of ['npm test', 'npm run lint', 'git diff', 'ls']) {
+        const { decision, reason } = bash(command, agentType);
+        assert.equal(decision, 'deny');
+        assert.match(reason, new RegExp(`^${name} may not run shell commands`));
+      }
+    });
+  }
 
   test('deny reasons name the exact agent', () => {
-    assert.match(bash('git push', REVIEWER).reason, /^code-reviewer may only run/);
     assert.match(bash('git push', WRITER).reason, /^test-writer may only run: .*test:coverage/);
-    assert.match(bash('npm test && x', REVIEWER).reason, /^code-reviewer: shell/);
+    assert.match(bash('npm test && x', WRITER).reason, /^test-writer: shell/);
+    assert.match(bash('git push', REVIEWER).reason, /^code-reviewer may not run/);
   });
 });
 
@@ -140,11 +146,10 @@ describe('write rules', () => {
   let tmp;
   const write = (file, agentType = WRITER, field = 'file_path', tool = 'Write') =>
     runGuard({ agent_type: agentType, tool_name: tool, tool_input: { [field]: file } }, tmp);
-  const memDir = '.claude/agent-memory/code-quality-code-reviewer';
 
   before(() => {
     tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-guard-'));
-    for (const d of ['course-api/tests', 'course-api/routes', 'test', 'src/__tests__', memDir]) {
+    for (const d of ['course-api/tests', 'course-api/routes', 'test', 'src/__tests__']) {
       fs.mkdirSync(path.join(tmp, d), { recursive: true });
     }
     fs.writeFileSync(path.join(tmp, 'course-api', 'tests', 'users.test.js'), '');
@@ -210,16 +215,15 @@ describe('write rules', () => {
     assert.equal(runGuard({ agent_type: WRITER, tool_name: 'Write', tool_input: {} }, tmp).decision, 'deny');
   });
 
-  test('code-reviewer may write only to its own memory folder', () => {
-    assert.equal(write(`${memDir}/MEMORY.md`, REVIEWER).decision, 'allow');
-    assert.equal(write('.claude/agent-memory/code-quality-test-writer/x.md', REVIEWER).decision, 'deny');
-    assert.equal(write('course-api/tests/users.test.js', REVIEWER).decision, 'deny');
-    assert.match(write('course-api/server.js', REVIEWER).reason, /^code-reviewer may only write its memory folder/);
-  });
-
-  test('code-reviewer-quick may not write anything', () => {
-    assert.match(write('course-api/tests/x.test.js', QUICK).reason, /^code-reviewer-quick may not write files/);
-  });
+  for (const [agentType, name] of [[REVIEWER, 'code-reviewer'], [QUICK, 'code-reviewer-quick']]) {
+    test(`${name} may not write anything, including test files and memory folders`, () => {
+      for (const file of ['course-api/tests/x.test.js', 'course-api/server.js', `.claude/agent-memory/${name}/MEMORY.md`]) {
+        const { decision, reason } = write(file, agentType);
+        assert.equal(decision, 'deny');
+        assert.match(reason, new RegExp(`^${name} may not write files`));
+      }
+    });
+  }
 });
 
 describe('plugin wiring', () => {
@@ -267,10 +271,23 @@ describe('plugin wiring', () => {
       }
     };
     for (const dir of ['.claude-plugin', 'agents', 'commands', 'hooks', 'scripts', 'skills']) walk(dir);
-    // Same patterns as the course's validator: Unix home/system paths and Windows drive paths.
-    const absolute = /["'`\s(](\/(Users|home|root|var|etc|opt|private|tmp)\/)|[A-Za-z]:\\\\/;
     for (const rel of shipped) {
-      assert.doesNotMatch(fs.readFileSync(path.join(pluginRoot, rel), 'utf8'), absolute, `hardcoded path in ${rel}`);
+      assert.doesNotMatch(fs.readFileSync(path.join(pluginRoot, rel), 'utf8'), ABSOLUTE_PATH, `hardcoded path in ${rel}`);
+    }
+  });
+
+  test('the absolute-path pattern catches Unix and Windows paths, escaped or not', () => {
+    for (const s of [
+      '"/Users/mike/x.js"',
+      ' /home/mike/x.js',
+      'C:\\Users\\mike\\x.js',
+      'run D:\\tools\\a.cmd',
+      '"C:\\\\Users\\\\x"',
+    ]) {
+      assert.match(s, ABSOLUTE_PATH, s);
+    }
+    for (const s of ['${CLAUDE_PLUGIN_ROOT}/scripts/agent-guard.js', 'https://example.com', 'a:/b', 'tests/x.js']) {
+      assert.doesNotMatch(s, ABSOLUTE_PATH, s);
     }
   });
 
@@ -287,7 +304,7 @@ describe('plugin wiring', () => {
   test('the hooks.json command works as written and fails closed when node is missing', () => {
     const { command } = hooksJson.hooks.PreToolUse[0].hooks[0];
     const env = { ...process.env, CLAUDE_PLUGIN_ROOT: pluginRoot, CLAUDE_PROJECT_DIR: pluginRoot };
-    const input = JSON.stringify({ agent_type: REVIEWER, tool_name: 'Bash', tool_input: { command: 'git push' } });
+    const input = JSON.stringify({ agent_type: WRITER, tool_name: 'Bash', tool_input: { command: 'git push' } });
     assert.equal(classify(spawnSync('/bin/sh', ['-c', command], { input, env, encoding: 'utf8' })).decision, 'deny');
     const noNode = spawnSync('/bin/sh', ['-c', command], { input, env: { ...env, PATH: '/nonexistent' }, encoding: 'utf8' });
     assert.equal(noNode.status, 2);
@@ -308,15 +325,25 @@ describe('plugin wiring', () => {
       if (tools.includes('Bash')) assert.ok(policy.bash, 'has Bash but no Bash profile');
       else assert.equal(policy.bash, null);
       if (tools.includes('Write') || tools.includes('Edit')) assert.equal(policy.write, 'tests');
-      else if (field(fm, 'memory')) assert.equal(policy.write, 'memory');
       else assert.equal(policy.write, null);
     });
   }
 
   test('the expected agents get the expected rules (catches swapped policies)', () => {
-    assert.deepEqual(POLICIES[REVIEWER], { bash: 'reviewer', write: 'memory' });
+    assert.deepEqual(POLICIES[REVIEWER], { bash: null, write: null });
     assert.deepEqual(POLICIES[QUICK], { bash: null, write: null });
     assert.deepEqual(POLICIES[WRITER], { bash: 'test-writer', write: 'tests' });
+  });
+
+  test('every reviewer is strictly read-only: Read/Grep/Glob only, and no memory (which would add Edit/Write)', () => {
+    const reviewers = agentFiles.filter((f) => /reviewer/.test(field(frontmatter(f), 'name')));
+    assert.ok(reviewers.length >= 2, 'expected code-reviewer and code-reviewer-quick');
+    for (const f of reviewers) {
+      const fm = frontmatter(f);
+      const tools = field(fm, 'tools').split(',').map((t) => t.trim());
+      assert.ok(tools.every((t) => ['Read', 'Grep', 'Glob'].includes(t)), `${f} has tools beyond read-and-search: ${tools}`);
+      assert.equal(field(fm, 'memory'), undefined, `${f} has memory, which grants Edit/Write`);
+    }
   });
 
   test('at least one agent is read-only (Read/Grep/Glob only)', () => {

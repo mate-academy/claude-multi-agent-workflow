@@ -21,7 +21,7 @@ A small Express API used as the working project throughout the Claude Code cours
 
 ## Agent workflow
 The review and test subagents come from the `code-quality` plugin at the repo root (`agents/`, `commands/`, `hooks/`). Load it with `claude --plugin-dir .` from the repo root. Its guard hook (`scripts/agent-guard.js`, tested by `node --test tests/` at the root) enforces each agent's limits.
-- `code-quality:code-reviewer` (opus): thorough review of a completed change before commit or merge. Can run only lint, tests and read-only git; writes only its own memory in `.claude/agent-memory/code-quality-code-reviewer/`.
+- `code-quality:code-reviewer` (opus, Read/Grep/Glob only): thorough review of a completed change before commit or merge. `/code-quality:check` gives it the diff, lint and test output.
 - `code-quality:code-reviewer-quick` (sonnet, Read/Grep/Glob only): fast check of a single-file or few-line edit during development.
 - `code-quality:test-writer` (sonnet): coverage, gap or spec-first tests; writes only inside test folders.
 
