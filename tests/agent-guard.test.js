@@ -244,6 +244,46 @@ describe('plugin wiring', () => {
     }
   });
 
+  test('every bundled script a hook runs is referenced via ${CLAUDE_PLUGIN_ROOT} and exists', () => {
+    for (const e of hooksJson.hooks.PreToolUse) {
+      for (const h of e.hooks) {
+        const scripts = [...h.command.matchAll(/(\S*\/scripts\/[\w.-]+)/g)].map((m) => m[1].replace(/^"/, ''));
+        assert.ok(scripts.length > 0, `no bundled script in: ${h.command}`);
+        for (const s of scripts) {
+          assert.ok(s.startsWith('${CLAUDE_PLUGIN_ROOT}/'), `not via \${CLAUDE_PLUGIN_ROOT}: ${s}`);
+          assert.ok(fs.existsSync(path.join(pluginRoot, s.replace('${CLAUDE_PLUGIN_ROOT}/', ''))), `missing: ${s}`);
+        }
+      }
+    }
+  });
+
+  test('no shipped plugin file hardcodes an absolute path', () => {
+    const shipped = [];
+    const walk = (dir) => {
+      for (const entry of fs.readdirSync(path.join(pluginRoot, dir), { withFileTypes: true })) {
+        const rel = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(rel);
+        else shipped.push(rel);
+      }
+    };
+    for (const dir of ['.claude-plugin', 'agents', 'commands', 'hooks', 'scripts', 'skills']) walk(dir);
+    // Same patterns as the course's validator: Unix home/system paths and Windows drive paths.
+    const absolute = /["'`\s(](\/(Users|home|root|var|etc|opt|private|tmp)\/)|[A-Za-z]:\\\\/;
+    for (const rel of shipped) {
+      assert.doesNotMatch(fs.readFileSync(path.join(pluginRoot, rel), 'utf8'), absolute, `hardcoded path in ${rel}`);
+    }
+  });
+
+  test('marketplace.json lists this plugin by the plugin.json name, from the repo root', () => {
+    const read = (f) => JSON.parse(fs.readFileSync(path.join(pluginRoot, '.claude-plugin', f), 'utf8'));
+    const manifest = read('plugin.json');
+    const entry = read('marketplace.json').plugins.find((p) => p.name === manifest.name);
+    assert.ok(entry, 'plugin not listed');
+    assert.equal(entry.source, './');
+    assert.ok(entry.description);
+    if (entry.version) assert.equal(entry.version, manifest.version);
+  });
+
   test('the hooks.json command works as written and fails closed when node is missing', () => {
     const { command } = hooksJson.hooks.PreToolUse[0].hooks[0];
     const env = { ...process.env, CLAUDE_PLUGIN_ROOT: pluginRoot, CLAUDE_PROJECT_DIR: pluginRoot };
