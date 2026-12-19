@@ -1,0 +1,17 @@
+{
+  "name": "code-quality",
+  "version": "1.0.0",
+  "description": "Scoped review and test subagents, a guard hook, and a /check workflow that reviews and tests a change before you commit.",
+  "author": {
+    "name": "mike-pinely"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/mike-pinely/claude-multi-agent-workflow",
+  "keywords": [
+    "code-review",
+    "testing",
+    "subagents",
+    "workflow",
+    "express"
+  ]
+}

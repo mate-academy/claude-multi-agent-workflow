@@ -1,0 +1,18 @@
+{
+  "name": "multi-agent-workflow",
+  "owner": {
+    "name": "mike-pinely"
+  },
+  "metadata": {
+    "description": "Claude Code plugins for multi-agent code-quality workflows."
+  },
+  "plugins": [
+    {
+      "name": "code-quality",
+      "source": "./",
+      "description": "Scoped review and test subagents, a guard hook, and a /check workflow that reviews and tests a change before you commit.",
+      "version": "1.0.0",
+      "license": "MIT"
+    }
+  ]
+}
