@@ -1,0 +1,17 @@
+{
+  "description": "Guard for the code-quality subagents: limits what each one may run and write. The main session and other agents are not affected.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/agent-guard.js\" || exit 2",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -9,7 +9,7 @@
     "start": "node server.js",
     "test": "node --test tests/",
     "test:coverage": "node --test --experimental-test-coverage tests/",
-    "lint": "eslint server.js routes db tests .claude/hooks"
+    "lint": "eslint server.js routes db tests"
   },
   "dependencies": {
     "express": "^4.19.2"
