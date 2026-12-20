@@ -3,6 +3,9 @@ const store = require('../db/store');
 
 const router = express.Router();
 
+// Something@domain.tld with no spaces. Deliberately simple.
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
+
 // GET /users — list all users.
 router.get('/', (req, res) => {
   res.json(store.listUsers());
@@ -17,11 +20,14 @@ router.get('/:id', (req, res) => {
   return res.json(user);
 });
 
-// POST /users — create a user. Requires name and email.
+// POST /users — create a user. Requires name and a valid email.
 router.post('/', (req, res) => {
   const { name, email } = req.body;
   if (!name || !email) {
     return res.status(400).json({ error: 'name and email are required' });
+  }
+  if (typeof email !== 'string' || !EMAIL_PATTERN.test(email)) {
+    return res.status(400).json({ error: 'email must be a valid email address' });
   }
   const user = store.createUser({ name, email });
   return res.status(201).json(user);
@@ -38,6 +44,18 @@ router.put('/:id', (req, res) => {
     return res.status(404).json({ error: 'User not found' });
   }
   return res.json(user);
+});
+
+// DELETE /users/:id — remove a user.
+router.delete('/:id', (req, res) => {
+  // Strict check: Number() would read "1.0" or "1e0" as 1 and delete that user.
+  if (!/^[1-9]\d*$/.test(req.params.id)) {
+    return res.status(400).json({ error: 'id must be a positive integer' });
+  }
+  if (!store.deleteUser(Number(req.params.id))) {
+    return res.status(404).json({ error: 'User not found' });
+  }
+  return res.status(204).end();
 });
 
 module.exports = router;

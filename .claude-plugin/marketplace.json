@@ -1,0 +1,13 @@
+{
+  "name": "dmytro-plugins",
+  "owner": {
+    "name": "Dmytro Kondratenko"
+  },
+  "plugins": [
+    {
+      "name": "code-quality",
+      "source": "./",
+      "description": "Review an Express API and close its test gaps with a multi-agent workflow."
+    }
+  ]
+}
