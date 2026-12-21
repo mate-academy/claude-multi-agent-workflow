@@ -1,0 +1,5 @@
+{
+  "name": "scope-kit",
+  "version": "0.1.0",
+  "description": "Scoped implementation: check asked work in parallel, then apply only that slice."
+}

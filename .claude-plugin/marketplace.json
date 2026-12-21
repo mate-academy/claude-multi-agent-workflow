@@ -1,0 +1,11 @@
+{
+  "name": "scope-kit-marketplace",
+  "description": "Marketplace that offers the scope-kit plugin.",
+  "plugins": [
+    {
+      "name": "scope-kit",
+      "source": "./",
+      "description": "Scoped implementation: check asked work, then apply only that slice."
+    }
+  ]
+}
