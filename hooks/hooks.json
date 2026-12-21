@@ -1,0 +1,16 @@
+{
+  "description": "Block git commit and push so the human owns them.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/block-commit.sh\""
+          }
+        ]
+      }
+    ]
+  }
+}
