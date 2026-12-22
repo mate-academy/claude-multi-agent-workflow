@@ -1,0 +1,7 @@
+{
+  "name": "code-quality-kit",
+  "owner": { "name": "Your Name" },
+  "plugins": [
+              { "name": "code-quality-kit", "source": "./", "description": "Code quality checks during development." }
+             ]
+}
