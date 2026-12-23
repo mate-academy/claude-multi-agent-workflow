@@ -16,11 +16,11 @@ It contains:
 ## Install
 In a Claude Code session, run:
 
-    /plugin marketplace add amitphadtare-labs/claude-multi-agent-workflow
+    /plugin marketplace add amitphadtare-labs/claude-multi-agent-workflow#feature/qa-kit-plugin
     /plugin install qa-kit@amitphadtare-labs
 
-The plugin files must be on the repository's default branch for these commands
-to find them.
+The `#feature/qa-kit-plugin` suffix installs from that branch, because the
+plugin has not yet been merged into the fork's default branch.
 
 To use it on the included API:
 
