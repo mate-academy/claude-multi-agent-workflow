@@ -1,0 +1,14 @@
+{
+  "name": "amitphadtare-labs",
+  "description": "Code quality plugins from amitphadtare-labs.",
+  "owner": {
+    "name": "amitphadtare-labs"
+  },
+  "plugins": [
+    {
+      "name": "qa-kit",
+      "source": "./",
+      "description": "Reviews code for bugs and missing tests, then writes tests for the confirmed gaps."
+    }
+  ]
+}
