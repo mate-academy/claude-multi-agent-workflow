@@ -1,0 +1,8 @@
+{
+  "name": "qa-kit",
+  "version": "0.1.0",
+  "description": "A quality-check workflow: review code, find missing tests, then write them.",
+  "author": {
+    "name": "amitphadtare-labs"
+  }
+}
