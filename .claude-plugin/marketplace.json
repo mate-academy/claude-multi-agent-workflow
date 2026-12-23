@@ -1,0 +1,12 @@
+{
+  "name": "smelly-tools",
+  "owner": { "name": "Gill" },
+  "description": "Code-quality plugins by Gill",
+  "plugins": [
+    {
+      "name": "smelly",
+      "source": "./",
+      "description": "Reviews code for smells, finds untested behaviour, and writes the missing tests"
+    }
+  ]
+}
