@@ -1,0 +1,14 @@
+{
+  "name": "api-quality-marketplace",
+  "owner": {
+    "name": "NosaliukO"
+  },
+  "plugins": [
+    {
+      "name": "api-quality",
+      "source": "./",
+      "description": "Multi-agent code review, test/fix workflow, conventions skill, and lint hook for Express APIs.",
+      "version": "0.1.0"
+    }
+  ]
+}

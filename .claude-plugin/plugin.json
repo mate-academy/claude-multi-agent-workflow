@@ -1,0 +1,5 @@
+{
+  "name": "api-quality",
+  "version": "0.1.0",
+  "description": "Multi-agent code review, test/fix workflow, conventions skill, and lint hook for Express APIs."
+}
