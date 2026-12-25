@@ -1,0 +1,8 @@
+{
+  "name": "code-quality",
+  "version": "1.0.0",
+  "description": "Parallel code review and coverage mapping, then test writing, plus a formatting hook.",
+  "author": { "name": "Ivan", "url": "https://github.com/IvanKovalyoff" },
+  "repository": "https://github.com/IvanKovalyoff/claude-multi-agent-workflow",
+  "keywords": ["code-review", "testing", "formatting"]
+}

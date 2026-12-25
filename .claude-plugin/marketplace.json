@@ -5,12 +5,12 @@
   "plugins": [
     {
       "name": "code-quality",
-      "source": "./",
+      "source": "./iv-koff_marketplace/code-quality",
       "description": "Parallel code review and coverage mapping, then test writing, plus a formatting hook."
     },
     {
       "name": "release",
-      "source": "./plugins/release",
+      "source": "./iv-koff_marketplace/release",
       "description": "Release checks and commit analysis, then version bump and changelog, plus a tag/publish guard."
     }
   ]
