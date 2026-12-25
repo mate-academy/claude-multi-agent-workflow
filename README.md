@@ -1,3 +1,41 @@
+# IvKoff-workflow
+
+A plugin marketplace for Claude Code with two plugins. Each plugin is self-contained in its own folder under `iv-koff_marketplace/`, and `.claude-plugin/marketplace.json` at the repository root lists both.
+
+| Plugin | Command | Subagents | Skill | Hook |
+| --- | --- | --- | --- | --- |
+| [`code-quality`](iv-koff_marketplace/code-quality) | `/code-quality:quality-check [dir]` | `code-reviewer`, `coverage-mapper`, `test-writer` | `api-review` | formats files after Write/Edit |
+| [`release`](iv-koff_marketplace/release/README.md) | `/release:prepare [dir]` | `release-auditor`, `change-analyst`, `changelog-writer` | `changelog-format` | blocks tag/publish without a changelog entry |
+
+## Install
+
+```
+/plugin marketplace add IvanKovalyoff/claude-multi-agent-workflow
+/plugin install code-quality@IvKoff-workflow
+/plugin install release@IvKoff-workflow
+```
+
+Both plugins need Node.js on the PATH.
+
+## code-quality
+
+`/code-quality:quality-check course-api`
+
+1. In parallel: `code-reviewer` reviews the code and `coverage-mapper` lists untested behavior.
+2. Then `test-writer` adds tests for those gaps and findings, and runs the suite.
+
+It changes test files only. The hook uses your project's own Prettier and ESLint if installed, and otherwise only trims trailing spaces and adds a final newline.
+
+## Develop locally
+
+```
+claude --plugin-dir iv-koff_marketplace/code-quality --plugin-dir iv-koff_marketplace/release
+```
+
+Run `/reload-plugins` after edits.
+
+---
+
 ## Project — Ship your workflow as a plugin
  
 Across the course you've built scoped subagents, orchestrated them into workflows, written skills, commands, and hooks, and learned how a plugin packages all of it. Now you'll put it together into one real, shareable thing: a plugin that carries a multi-agent workflow, tested against a live codebase and published so anyone can install it with a single command.
