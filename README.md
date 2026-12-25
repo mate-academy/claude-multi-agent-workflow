@@ -1,3 +1,43 @@
+# IvKoff-workflow
+
+A plugin marketplace for Claude Code with two plugins. This repository is both the marketplace and, at its root, the `code-quality` plugin.
+
+| Plugin | Command | Subagents | Skill | Hook |
+| --- | --- | --- | --- | --- |
+| `code-quality` | `/code-quality:quality-check [dir]` | `code-reviewer`, `coverage-mapper`, `test-writer` | `api-review` | formats files after Write/Edit |
+| [`release`](plugins/release/README.md) | `/release:prepare [dir]` | `release-auditor`, `change-analyst`, `changelog-writer` | `changelog-format` | blocks tag/publish without a changelog entry |
+
+## Install
+
+```
+/plugin marketplace add IvanKovalyoff/claude-multi-agent-workflow
+/plugin install code-quality@IvKoff-workflow
+/plugin install release@IvKoff-workflow
+```
+
+Both plugins need Node.js on the PATH.
+
+## code-quality
+
+`/code-quality:quality-check course-api`
+
+1. In parallel: `code-reviewer` reviews the code and `coverage-mapper` lists untested behavior.
+2. Then `test-writer` adds tests for those gaps and findings, and runs the suite.
+
+It changes test files only. The hook uses your project's own Prettier and ESLint if installed, and otherwise only trims trailing spaces and adds a final newline.
+
+## Develop locally
+
+```
+claude --plugin-dir . --plugin-dir plugins/release
+```
+
+Run `/reload-plugins` after edits.
+
+With `--plugin-dir .` the whole repository is a plugin folder, so Claude Code treats `course-api/` as plugin files and asks before editing them (a headless `-p` run refuses). Approve the edits, or install from the marketplace, where the plugin lives in the cache and this does not happen.
+
+---
+
 ## Project — Ship your workflow as a plugin
  
 Across the course you've built scoped subagents, orchestrated them into workflows, written skills, commands, and hooks, and learned how a plugin packages all of it. Now you'll put it together into one real, shareable thing: a plugin that carries a multi-agent workflow, tested against a live codebase and published so anyone can install it with a single command.

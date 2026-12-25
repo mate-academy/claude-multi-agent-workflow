@@ -1,0 +1,8 @@
+{
+  "name": "release",
+  "version": "1.0.0",
+  "description": "Release checks and commit analysis, then version bump and changelog, plus a tag/publish guard.",
+  "author": { "name": "Ivan", "url": "https://github.com/IvanKovalyoff" },
+  "repository": "https://github.com/IvanKovalyoff/claude-multi-agent-workflow",
+  "keywords": ["release", "changelog", "semver"]
+}

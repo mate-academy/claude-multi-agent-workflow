@@ -1,0 +1,17 @@
+{
+  "name": "IvKoff-workflow",
+  "description": "IvKoff's multi-agent workflows: code quality and release preparation.",
+  "owner": { "name": "Ivan", "url": "https://github.com/IvanKovalyoff" },
+  "plugins": [
+    {
+      "name": "code-quality",
+      "source": "./",
+      "description": "Parallel code review and coverage mapping, then test writing, plus a formatting hook."
+    },
+    {
+      "name": "release",
+      "source": "./plugins/release",
+      "description": "Release checks and commit analysis, then version bump and changelog, plus a tag/publish guard."
+    }
+  ]
+}
