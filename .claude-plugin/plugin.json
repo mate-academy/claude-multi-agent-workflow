@@ -1,0 +1,5 @@
+{
+  "name": "api-qa-kit",
+  "version": "0.1.0",
+  "description": "Multi-agent API review, conventions skill, and hook workflow for Express API projects."
+}

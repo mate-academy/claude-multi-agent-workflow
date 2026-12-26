@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"console.log('Checked plugin root:', process.env.CLAUDE_PLUGIN_ROOT || '${CLAUDE_PLUGIN_ROOT}');\""
+          }
+        ]
+      }
+    ]
+  }
+}

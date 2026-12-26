@@ -1,0 +1,13 @@
+{
+  "name": "api-qa-kit-marketplace",
+  "owner": {
+    "name": "mariannalisa84-collab"
+  },
+  "plugins": [
+    {
+      "name": "api-qa-kit",
+      "source": "./",
+      "description": "Multi-agent workflow plugin for auditing and patching Express API code."
+    }
+  ]
+}
