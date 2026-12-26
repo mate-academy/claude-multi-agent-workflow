@@ -41,4 +41,6 @@ I ran the full command three times against a copy of `course-api`, with `--plugi
 
 I also wrote a file with an error on purpose to check that the hook fires. It did, with the ESLint message.
 
+Then I installed it like any user would: a clean clone, `marketplace add` and `install` from GitHub, and a new session. The command ran the same five steps in the same order, and 8 of 8 tests passed.
+
 The reviewer found real bugs in `course-api`. For example, `PUT /users/1` with `{"name": null}` answers `200` and overwrites the name. I left `course-api` as it was: this project is about the plugin.
