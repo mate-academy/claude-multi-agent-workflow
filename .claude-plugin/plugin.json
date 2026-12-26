@@ -1,0 +1,10 @@
+{
+  "name": "api-quality",
+  "version": "0.1.0",
+  "description": "Review Express routes, find responses no test covers, and write the missing tests.",
+  "author": {
+    "name": "thedripagency"
+  },
+  "repository": "https://github.com/thedripagency/claude-multi-agent-workflow",
+  "keywords": ["express", "code-review", "testing", "subagents"]
+}
