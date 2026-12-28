@@ -1,0 +1,8 @@
+{
+  "name": "api-quality",
+  "version": "1.0.0",
+  "description": "Code-quality workflow for Node/Express APIs: parallel review and test-gap analysis, then a test writer that acts on both.",
+  "author": { "name": "TGSoft78" },
+  "repository": "https://github.com/TGSoft78/claude-multi-agent-workflow",
+  "keywords": ["code-review", "testing", "express", "subagents"]
+}
