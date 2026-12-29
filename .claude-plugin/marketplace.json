@@ -1,0 +1,11 @@
+{
+  "name": "quality-kit-marketplace",
+  "owner": { "name": "Etobicoke-Michael" },
+  "plugins": [
+    {
+      "name": "quality-kit",
+      "source": "./",
+      "description": "Review code, find missing tests and add them, with API conventions and lint-on-edit."
+    }
+  ]
+}

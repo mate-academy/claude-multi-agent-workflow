@@ -1,0 +1,5 @@
+{
+  "name": "quality-kit",
+  "version": "0.1.0",
+  "description": "Review code, find missing tests and add them, with API conventions and lint-on-edit."
+}
