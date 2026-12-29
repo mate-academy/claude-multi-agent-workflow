@@ -19,3 +19,5 @@ Only `test-writer` can change files (`Write`, `Edit`, `Bash`). It needs them to 
 ## Parallel vs. sequential
 
 Step 1 runs `code-reviewer` and `style-checker` in parallel. Neither needs the other's output, so running them together saves time. Step 2 runs `test-writer` only after both finish, because it writes tests for the issues the reviewer found, and it can't start without those findings. Step 3 merges all results into the final report.
+
+The validator command is `node .github/scripts/validate-plugin.js`.
