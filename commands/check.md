@@ -1,6 +1,6 @@
 ---
 description: Run the code quality workflow (review and style check in parallel, then tests) on a path
-argument-hint: [path, defaults to the whole project]
+argument-hint: [path, defaults to the project's main source directory]
 ---
 
 Run the code quality workflow on: $ARGUMENTS
@@ -9,7 +9,7 @@ If no path was given, use the project's main source directory.
 
 ## Step 1 - Parallel (independent work)
 In a single message, launch these two subagents at the same time, giving each the target path. Neither needs the other's output.
-- `code-reviewer`: review for bugs, security problems, and maintainability.
+- `code-reviewer`: review for bugs, security problems, and maintainability. Explicitly ask it to end with a "Suggested test cases" section, because step 2 depends on it.
 - `style-checker`: check style, formatting, and function length.
 
 Wait for both to finish before continuing.
