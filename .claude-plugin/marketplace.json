@@ -1,0 +1,12 @@
+{
+  "name": "moggoly-plugins",
+  "description": "Claude Code plugins",
+  "owner": { "name": "moggoly" },
+  "plugins": [
+    {
+      "name": "api-quality",
+      "source": "./",
+      "description": "Review an Express API, find its test gaps, and write the missing tests with one command."
+    }
+  ]
+}
