@@ -1,1 +1,7 @@
-{ "name": "qa-kit", "version": "0.1.0" }
+{
+  "name": "qa-kit",
+  "version": "0.1.0",
+  "description": "A code-quality workflow: audit coverage gaps and review code in parallel, then write the missing tests.",
+  "author": { "name": "wiggin77" },
+  "license": "MIT"
+}
