@@ -92,3 +92,25 @@ The check confirms everything that can be read from your files:
 - a skill at `skills/<name>/SKILL.md` and a hook at `hooks/hooks.json`, with no hardcoded absolute paths (use `${CLAUDE_PLUGIN_ROOT}`);
 - `marketplace.json` is valid and lists your plugin under the same `name` as `plugin.json`;
 - `README.md` and a real `NOTES.md` are present.
+
+---
+
+## qa-kit plugin
+
+This repo is also a plugin and a marketplace. `qa-kit` adds:
+
+| Piece | Name |
+| --- | --- |
+| Subagents | `test-auditor` (read-only), `code-reviewer` (read-only), `test-writer` (writes tests) |
+| Command | `/qa-kit:qa-check` runs the audit and review in parallel, then writes tests |
+| Skill | `api-test-conventions` |
+| Hook | ESLint on every JS file written or edited (`scripts/LintOnEdit.js`) |
+
+Install:
+
+```
+/plugin marketplace add mate-academy/claude-multi-agent-workflow
+/plugin install qa-kit@qa-kit-marketplace
+```
+
+See [NOTES.md](NOTES.md) for the design decisions.
