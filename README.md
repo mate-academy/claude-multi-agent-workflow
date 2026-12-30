@@ -5,8 +5,8 @@ A Claude Code plugin that checks the quality of a Node/Express API with one comm
 ## Install
 
 ```
-/plugin marketplace add TGSoft78/claude-multi-agent-workflow
-/plugin install api-quality@tgsoft-plugins
+/plugin marketplace add moggoly/claude-multi-agent-workflow
+/plugin install api-quality@moggoly-plugins
 ```
 
 ## Use
