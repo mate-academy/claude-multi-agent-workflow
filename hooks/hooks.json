@@ -1,0 +1,17 @@
+{
+  "description": "Lint JavaScript files right after Claude edits them",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/lint-edited-file.js\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

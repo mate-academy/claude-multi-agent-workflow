@@ -1,0 +1,5 @@
+{
+    "name": "api-quality",
+    "version": "1.0.0",
+    "description": "Code quality workflow for Express APIs. Performs a parallel review of test analysis, then a test writer that acts on both"
+}
