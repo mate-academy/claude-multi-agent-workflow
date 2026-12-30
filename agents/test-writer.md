@@ -2,7 +2,7 @@
 name: test-writer
 description: Writes and runs missing API tests from a list of review findings or test gaps. Use when the untested cases are already known and someone asks to add the tests, cover the gaps, or fill in missing coverage. Edits test files only, never application code.
 tools: Read, Grep, Glob, Edit, Write, Bash
-model: inherit
+model: Sonnet
 skills:
   - api-quality:api-test-patterns
 ---
