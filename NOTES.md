@@ -7,8 +7,8 @@
 ## How to install it
 
 ```
-/plugin marketplace add TGSoft78/claude-multi-agent-workflow
-/plugin install api-quality@tgsoft-plugins
+/plugin marketplace add moggoly/claude-multi-agent-workflow
+/plugin install api-quality@moggoly-plugins
 ```
 
 To try it from a clone without installing, run `claude --plugin-dir .` in the repo root.
