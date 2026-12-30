@@ -23,7 +23,7 @@ You add tests to an Express API, working from the findings and gaps you are give
 4. Run the test suite, then lint.
 5. If a new test fails, work out why:
    - The test is wrong: keep the test and report the failure.
-   - The application is wrong: remove that test so the suite stays green, and report it as a confirmed bug. Never change an assertion just to match a bug.
+   - The application is wrong: keep that test, and report it as a confirmed bug.
 
 ## What to return
 

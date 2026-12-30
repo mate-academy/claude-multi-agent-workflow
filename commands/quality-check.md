@@ -23,7 +23,7 @@ Launch `api-quality:test-writer` with the scope path and the full results of bot
 1. every untested case from the test-gap-finder
 2. a test for each high or medium finding from the code-reviewer that a request can trigger
 
-The suite must be green when it finishes. A test that fails because the application is wrong is not kept: the agent removes it and returns it as a confirmed bug, with the expected and actual result. Do not tell it to leave failing tests in.
+The suite must be green when it finishes. A test that fails because the application is wrong is kept and the agent returns it as a confirmed bug, with the expected and actual result.
 
 If step 1 found neither gaps nor testable findings, skip this step and say so.
 
