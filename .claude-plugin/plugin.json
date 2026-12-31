@@ -1,0 +1,9 @@
+{
+  "name": "code-quality",
+  "version": "0.1.0",
+  "description": "Code quality workflow for Node.js projects: scoped review and test subagents, a workflow command, a skill, and a hook.",
+  "author": {
+    "name": "rodriguezbc"
+  },
+  "keywords": ["code-quality", "review", "testing", "subagents", "workflow"]
+}
