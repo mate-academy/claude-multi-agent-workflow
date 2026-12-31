@@ -1,0 +1,12 @@
+{
+  "name": "rodriguezbc-plugins",
+  "description": "Claude Code plugins by rodriguezbc",
+  "owner": { "name": "rodriguezbc" },
+  "plugins": [
+    {
+      "name": "code-quality",
+      "source": "./",
+      "description": "Reviews Node.js code and finds test gaps in parallel, then writes the missing tests."
+    }
+  ]
+}
