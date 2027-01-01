@@ -9,7 +9,7 @@ quality-gate reviews an Express API and adds tests for the problems it finds.
 /plugin install quality-gate@sachin-quality
 ```
 
-Then run `/quality-gate:review` from the API folder (here, `course-api/`).
+Then run `/quality-gate:review` from the repository root or from `course-api/`.
 
 ## A scoping decision
 
@@ -24,4 +24,5 @@ something the tool list enforces.
 
 The review and the coverage audit both only read the source, and neither needs the other's
 output, so they run in parallel. The test writer depends on both reports, since they decide
-which tests to write, so it starts only after both have returned.
+which tests to write, so it starts only after both have returned. The final `npm test` run comes
+last because it has to include the new tests.

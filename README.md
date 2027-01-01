@@ -15,8 +15,8 @@ To try it from a clone instead: `cd course-api && npm install && claude --plugin
 ## Use
 
 ```
-/quality-gate:review            # server.js, routes/ and db/
-/quality-gate:review routes/users.js
+/quality-gate:review            # server.js, routes/ and db/ in course-api/
+/quality-gate:review course-api/routes/users.js
 ```
 
 ## Contents

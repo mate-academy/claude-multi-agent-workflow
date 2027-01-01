@@ -28,8 +28,11 @@ process.stdin.on('end', () => {
     cwd: dir,
     encoding: 'utf8',
   });
-  if (result.status === 1) {
-    process.stderr.write(result.stdout + result.stderr);
+  // Status 1 is lint errors, 2 is a configuration or internal error. A null
+  // status means ESLint could not start or was killed.
+  if (result.status !== 0) {
+    const reason = result.error ? result.error.message : `ESLint exit status ${result.status}`;
+    process.stderr.write(`${reason}\n${result.stdout || ''}${result.stderr || ''}`);
     process.exitCode = 2;
   }
 });
