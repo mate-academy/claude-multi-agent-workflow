@@ -1,0 +1,6 @@
+{
+  "name": "quality-gate",
+  "version": "1.0.0",
+  "description": "Reviews an Express API in parallel, then writes tests for the gaps found.",
+  "author": { "name": "sachinramsuran" }
+}
