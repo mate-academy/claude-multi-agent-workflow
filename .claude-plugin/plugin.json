@@ -1,0 +1,7 @@
+{
+  "name": "code-quality",
+  "version": "0.1.0",
+  "description": "Reviews code, maps test gaps, writes the missing tests, and lints every edit.",
+  "author": { "name": "cheatlex" },
+  "repository": "https://github.com/cheatlex/claude-multi-agent-workflow"
+}

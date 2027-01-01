@@ -1,0 +1,2 @@
+# Keep LF everywhere, so the plugin validator also works on Windows
+* text=auto eol=lf

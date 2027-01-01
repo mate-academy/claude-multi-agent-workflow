@@ -1,0 +1,12 @@
+{
+  "name": "cheatlex-plugins",
+  "description": "Claude Code plugins by cheatlex.",
+  "owner": { "name": "cheatlex" },
+  "plugins": [
+    {
+      "name": "code-quality",
+      "source": "./",
+      "description": "Reviews code, maps test gaps, writes the missing tests, and lints every edit."
+    }
+  ]
+}
