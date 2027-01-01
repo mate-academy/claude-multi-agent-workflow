@@ -1,0 +1,12 @@
+{
+  "name": "sachin-quality",
+  "description": "Code quality plugins for small Express APIs.",
+  "owner": { "name": "sachinramsuran" },
+  "plugins": [
+    {
+      "name": "quality-gate",
+      "source": "./",
+      "description": "Parallel code review and coverage audit, followed by targeted test writing."
+    }
+  ]
+}
